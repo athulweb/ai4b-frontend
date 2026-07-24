@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AI Workforce</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>✦ AI Workforce</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#" data-tab="overview" class="active">📊 Overview</a></li>
+                    <li><a href="#" data-tab="profile">🏢 Company Profile</a></li>
+                    <li><a href="#" data-tab="knowledge">📚 Knowledge Base</a></li>
+                    <li><a href="agents.html" data-tab="agents">🤖 AI Employees</a></li>
+                    <li><a href="#" data-tab="documents">📄 Documents</a></li>
+                    <li><a href="#" data-tab="notifications">🔔 Notifications</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" id="logoutBtn" style="display:flex; align-items:center; gap:0.5rem; color:var(--color-text-secondary);">🔒 Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div><h3 style="margin:0;" id="businessNameDisplay">Business Dashboard</h3></div>
+                <div style="display:flex; align-items:center; gap:1rem;">
+                    <span class="text-muted" id="userNameDisplay">User</span>
+                    <div style="width:36px; height:36px; background:var(--color-accent-light); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--color-accent); font-weight:600;">U</div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                
+                <!-- Overview Tab -->
+                <div id="overview" class="tab-content active">
+                    <h2 class="section-title mb-4">Dashboard Overview</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📋</div>
+                            <div class="stat-details">
+                                <h3 id="statStatus"><span class="badge badge-suspended">Loading</span></h3>
+                                <p>Account Status</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📚</div>
+                            <div class="stat-details">
+                                <h3 id="statKnowledge">--</h3>
+                                <p>Knowledge Items</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: var(--color-bg-alt); color: var(--color-text-secondary);">🤖</div>
+                            <div class="stat-details">
+                                <h3>0</h3>
+                                <p>Active Agents</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h3 style="margin:0;">Recent Activity</h3>
+                        </div>
+                        <div class="coming-soon" style="padding: 2rem;">
+                            <span>⚡</span>
+                            <p>Activity feed will appear here once your agents are active.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Tab -->
+                <div id="profile" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 style="margin:0;">Company Profile</h2>
+                        </div>
+                        <form id="profileForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Business Name</label>
+                                    <input type="text" id="profile_name" class="form-input" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Business Email</label>
+                                    <input type="email" id="profile_email" class="form-input" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Phone Number</label>
+                                    <input type="text" id="profile_phone" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>Website</label>
+                                    <input type="url" id="profile_website" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Business Description</label>
+                                <textarea id="profile_desc" class="form-textarea" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Knowledge Base Tab -->
+                <div id="knowledge" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 style="margin:0;">Knowledge Base</h2>
+                            <p class="text-muted" style="margin:0;">Train your AI with this data</p>
+                        </div>
+                        <form id="kbForm">
+                            <div class="form-group">
+                                <label>Services Overview</label>
+                                <textarea id="kb_services" class="form-textarea"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Products Overview</label>
+                                <textarea id="kb_products" class="form-textarea"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Pricing Strategy</label>
+                                <textarea id="kb_pricing" class="form-textarea"></textarea>
+                            </div>
+                            
+                            <h3 class="mt-4 mb-3">Frequently Asked Questions</h3>
+                            <div id="kbFaqContainer"></div>
+                            <button type="button" id="addKbFaqBtn" class="btn btn-sm btn-outline mt-2 mb-4">+ Add FAQ</button>
+                            
+                            <hr style="border:0; border-top:1px solid var(--color-border); margin: 2rem 0;">
+                            <button type="submit" class="btn btn-primary">Save Knowledge Base</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Coming Soon Tabs -->
+                <div id="agents" class="tab-content">
+                    <div class="coming-soon">
+                        <span>🤖</span>
+                        <h3>AI Employees</h3>
+                        <a href="agents.html">Open Employees dashboard</a>
+                    </div>
+                </div>
+
+                <div id="documents" class="tab-content">
+                    <div class="coming-soon">
+                        <span>📄</span>
+                        <h3>Document Management</h3>
+                        <p>Upload PDFs and manuals to enrich your AI's knowledge.</p>
+                        <span class="badge badge-suspended mt-3">Coming Soon</span>
+                    </div>
+                </div>
+
+                <div id="notifications" class="tab-content">
+                    <div class="coming-soon">
+                        <span>🔔</span>
+                        <h3>Notifications</h3>
+                        <p>No new notifications at this time.</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

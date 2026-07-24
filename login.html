@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | AI Workforce Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh;">
+    
+    <div class="card fade-in" style="width: 100%; max-width: 400px; padding: 2.5rem;">
+        <div class="text-center mb-4">
+            <h2 style="color: var(--color-accent);">✦ AI Workforce</h2>
+            <p class="text-muted">Sign in to your account</p>
+        </div>
+
+        <div id="loginError" class="alert hidden" style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.9rem;"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" class="form-input" required autocomplete="username">
+            </div>
+            
+            <div class="form-group mb-4">
+                <label for="password">Password</label>
+                <input type="password" id="password" class="form-input" required autocomplete="current-password">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+        </form>
+        
+        <div class="text-center mt-4">
+            <p class="text-muted" style="font-size: 0.9rem;">Don't have an account? <a href="register.html">Register here</a></p>
+            <p class="text-muted mt-2" style="font-size: 0.85rem;"><a href="index.html">← Back to Home</a></p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth1.js"></script>
+</body>
+</html>

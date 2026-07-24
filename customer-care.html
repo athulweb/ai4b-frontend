@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Care Chat</title>
+    <style>
+        :root { color-scheme: light; }
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5f7fb; color: #17202a; }
+        .wrap { max-width: 760px; margin: 40px auto; padding: 24px; background: white; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+        h1 { margin-top: 0; }
+        .chat-box { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; min-height: 320px; max-height: 420px; overflow-y: auto; background: #fcfdff; }
+        .msg { margin: 10px 0; padding: 10px 12px; border-radius: 10px; max-width: 85%; }
+        .bot { background: #eef4ff; margin-right: auto; }
+        .user { background: #e9f8ef; margin-left: auto; }
+        .controls { display: flex; gap: 10px; margin-top: 12px; }
+        input { flex: 1; padding: 12px; border: 1px solid #d5dce7; border-radius: 10px; }
+        button { padding: 12px 14px; border: 0; border-radius: 10px; background: #2563eb; color: white; cursor: pointer; }
+        .status { margin-top: 10px; color: #64748b; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1>Customer Care</h1>
+        <p>Ask us anything about this business. This is an MVP chat experience.</p>
+        <div id="chatBox" class="chat-box"></div>
+        <div class="controls">
+            <input id="questionInput" type="text" placeholder="Type your question here..." />
+            <button id="sendBtn">Send</button>
+        </div>
+        <div id="status" class="status">Loading...</div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const businessId = params.get('id') || '';
+        const chatBox = document.getElementById('chatBox');
+        const questionInput = document.getElementById('questionInput');
+        const statusEl = document.getElementById('status');
+
+        function appendMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `msg ${sender}`;
+            div.textContent = text;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function setStatus(message) {
+            statusEl.textContent = message;
+        }
+
+        async function sendMessage() {
+            const question = questionInput.value.trim();
+            if (!question) return;
+            if (!businessId) {
+                setStatus('Business ID is missing. Use /customer-care.html?id=<business-id>.');
+                return;
+            }
+
+            appendMessage(question, 'user');
+            questionInput.value = '';
+            setStatus('Sending...');
+
+            try {
+                const response = await fetch('http://localhost:5000/api/customer-care/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ business_id: businessId, question })
+                });
+                const payload = await response.json();
+
+                if (payload.success) {
+                    appendMessage(payload.data.answer, 'bot');
+                    setStatus('Answered');
+                } else {
+                    appendMessage(payload.message || 'Unable to answer right now.', 'bot');
+                    setStatus('Error');
+                }
+            } catch (error) {
+                appendMessage('Sorry, the customer care service is unavailable right now.', 'bot');
+                setStatus('Network error');
+            }
+        }
+
+        document.getElementById('sendBtn').addEventListener('click', sendMessage);
+        questionInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        if (!businessId) {
+            setStatus('Open this page with ?id=<business-id>');
+        } else {
+            setStatus('Connected for business ' + businessId);
+        }
+    </script>
+</body>
+</html>

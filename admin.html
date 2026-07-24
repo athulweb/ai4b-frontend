@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | AI Workforce</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>✦ AI Admin</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#" class="active">🏢 Businesses</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" id="logoutBtn" style="display:flex; align-items:center; gap:0.5rem; color:var(--color-text-secondary);">🔒 Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div><h3 style="margin:0;">System Administration</h3></div>
+                <div style="display:flex; align-items:center; gap:1rem;">
+                    <span class="text-muted">Administrator</span>
+                    <div style="width:36px; height:36px; background:var(--color-text); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--color-white); font-weight:600;">A</div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:var(--color-bg-alt); color:var(--color-text);">🏢</div>
+                        <div class="stat-details">
+                            <h3 id="statTotal">-</h3>
+                            <p>Total Registered</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#fff3cd; color:#856404;">⏳</div>
+                        <div class="stat-details">
+                            <h3 id="statPending">-</h3>
+                            <p>Pending Approval</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#d4edda; color:#155724;">✓</div>
+                        <div class="stat-details">
+                            <h3 id="statApproved">-</h3>
+                            <p>Approved Active</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#e2e3e5; color:#383d41;">⏸</div>
+                        <div class="stat-details">
+                            <h3 id="statSuspended">-</h3>
+                            <p>Suspended</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h2 style="margin:0;">Business Management</h2>
+                    </div>
+                    
+                    <div class="search-container">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search businesses by name or owner...">
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Business Name</th>
+                                    <th>Owner</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="businessTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/admin1.js"></script>
+</body>
+</html>
