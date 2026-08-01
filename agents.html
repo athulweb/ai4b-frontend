@@ -312,6 +312,11 @@
 
   <script>
     const API_BASE = 'http://localhost:5000';
+    
+const token = localStorage.getItem("token");
+if (!token) {
+    window.location.href = "login.html";
+}
 
     // Add new employees here later — each card is generated from this list.
     const EMPLOYEES = [
@@ -363,7 +368,8 @@
     }
 
     async function fetchStatus(business) {
-      const res = await fetch(`${API_BASE}/api/customer-care/status?business_id=${encodeURIComponent(business.id)}`);
+      const res = await fetch(`${API_BASE}/api/customer-care/status?business_id=${encodeURIComponent(business.id)}`, {headers: { "Authorization": `Bearer ${token}`,
+                  'Content-Type': 'application/json' },});
       let payload;
       try { payload = await res.json(); } catch (e) { throw new Error('Network error'); }
       if (!payload.success) throw new Error(payload.message || 'Unable to load status');
@@ -374,10 +380,9 @@
       const action = active ? 'hire' : 'fire';
       const res = await fetch(`${API_BASE}/api/employees/${action}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { "Authorization": `Bearer ${token}`,
+                  'Content-Type': 'application/json' },
         body: JSON.stringify({
-          business_id: business.id,
-          business_name: business.name,
           employee_name: 'customer-care'
         })
       });

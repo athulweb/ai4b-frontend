@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Care Dashboard</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    background:#f4f6fa;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:25px;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    border-radius:10px;
+    padding:18px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.card h2{
+    font-size:14px;
+    color:#666;
+    margin-bottom:10px;
+}
+
+.card p{
+    font-size:26px;
+    font-weight:bold;
+}
+
+.search{
+    margin:20px 0;
+}
+
+.search input{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:15px;
+}
+
+.chat{
+    background:white;
+    border-radius:10px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.question{
+    font-weight:bold;
+    color:#1565c0;
+    margin-bottom:10px;
+}
+
+.answer{
+    white-space:pre-wrap;
+    line-height:1.6;
+    margin-bottom:15px;
+}
+
+.meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    color:#666;
+    font-size:14px;
+}
+
+.status{
+    color:green;
+    font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 id="businessName">Loading...</h1>
+
+<div class="cards">
+
+<div class="card">
+<h2>Knowledge Base</h2>
+<p id="knowledge"></p>
+</div>
+
+<div class="card">
+<h2>Total Messages</h2>
+<p id="messages"></p>
+</div>
+
+<div class="card">
+<h2>Answered</h2>
+<p id="answered"></p>
+</div>
+
+<div class="card">
+<h2>Unanswered</h2>
+<p id="unanswered"></p>
+</div>
+
+<div class="card">
+<h2>Prompt Tokens</h2>
+<p id="prompt"></p>
+</div>
+
+<div class="card">
+<h2>Completion Tokens</h2>
+<p id="completion"></p>
+</div>
+
+<div class="card">
+<h2>Total AI Tokens</h2>
+<p id="tokens"></p>
+</div>
+
+</div>
+
+<div class="search">
+<input
+type="text"
+id="search"
+placeholder="Search question...">
+</div>
+
+<div id="history"></div>
+
+</div>
+
+<script>
+
+const API="http://localhost:5000";
+
+const token = localStorage.getItem("token");
+if (!token) {
+    window.location.href = "login.html";
+}
+
+
+
+
+async function loadDashboard(){
+
+const res = await fetch(`${API}/api/customer-care/dashboard`, {
+    method: "GET",
+    headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+    }
+});
+
+if (!res.ok) {
+    const err = await res.json();
+
+    alert(err.message || "Unable to load dashboard");
+
+    return;
+}
+
+const json=await res.json();
+
+const data=json.data;
+
+document.getElementById("businessName").textContent=data.business_name;
+
+document.getElementById("knowledge").innerHTML=
+data.knowledge_available
+?
+'<span class="status">Available</span>'
+:
+'Missing';
+
+document.getElementById("messages").textContent=data.total_messages;
+
+document.getElementById("answered").textContent=data.answered_messages;
+
+document.getElementById("unanswered").textContent=data.unanswered_messages;
+
+document.getElementById("prompt").textContent=data.total_prompt_tokens;
+
+document.getElementById("completion").textContent=data.total_completion_tokens;
+
+document.getElementById("tokens").textContent=data.total_ai_tokens;
+
+renderHistory(data.conversation_history || []);
+}
+
+function renderHistory(history){
+
+const box=document.getElementById("history");
+
+box.innerHTML="";
+
+history.slice().reverse().forEach(chat=>{
+
+box.innerHTML+=`
+
+<div class="chat">
+
+<div class="question">
+❓ ${chat.question || "no answer"}
+</div>
+
+<div class="answer">
+🤖 ${chat.answer || "No answer"}
+</div>
+
+<div class="meta">
+
+<div>
+🕒 ${chat.timestamp ? new Date(chat.timestamp).toLocaleString() : "-"}
+    </div>
+
+<div>
+Prompt: ${chat.prompt_tokens || 0}
+</div>
+
+<div>
+Completion: ${chat.completion_tokens || 0}
+</div>
+
+<div>
+Total: ${chat.total_tokens || 0}
+</div>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+document.getElementById("search").addEventListener("input",e=>{
+
+const value=e.target.value.toLowerCase();
+
+document.querySelectorAll(".chat").forEach(chat=>{
+
+chat.style.display=
+chat.innerText.toLowerCase().includes(value)
+?
+"block"
+:
+"none";
+
+});
+
+});
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
