@@ -67,6 +67,28 @@
                     </div>
                 </div>
 
+                <!-- Coin Requests Section -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h2 style="margin:0;">Pending Coin Requests</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Business Name</th>
+                                    <th>Amount Requested</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coinRequestsBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <div class="card mt-4">
                     <div class="card-header">
                         <h2 style="margin:0;">Business Management</h2>
@@ -85,9 +107,11 @@
                                     <th>Owner</th>
                                     <th>Category</th>
                                     <th>Status</th>
+                                    <th>Coins</th>
                                     <th>Date</th>
                                     <th>Actions</th>
                                 </tr>
+
                             </thead>
                             <tbody id="businessTableBody">
                                 <!-- Populated by JS -->

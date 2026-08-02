@@ -299,7 +299,13 @@
       <h1><span id="bizName">Loading…</span><span class="approval-pill" id="bizApproval" hidden></span></h1>
       <p>AI4B : Employee Dashboard</p>
     </div>
-    <span class="biz-id" id="bizId" title=""></span>
+    <div style="margin-left:auto; display:flex; gap: 15px; align-items:center;">
+      <div style="font-weight: 600; font-family: var(--font-mono); color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px;">
+        🪙 <span id="coinBalance">0</span> Coins
+      </div>
+      <button onclick="requestCoins()" class="badge-action is-primary" style="margin-top:0; padding:6px 12px; width:auto; font-size: 0.8rem; border-radius: 999px;">Request Coins</button>
+      <span class="biz-id" id="bizId" title="" style="margin-left:0;"></span>
+    </div>
   </div>
 
   <div id="app">
@@ -326,7 +332,8 @@ if (!token) {
         role: 'Support',
         initials: 'CC',
         description: 'Answers customer questions, triages support tickets, and keeps response times fast around the clock.',
-        available: true
+        available: true,
+        cost: 500
       },
       {
         id: 'sales',
@@ -334,7 +341,8 @@ if (!token) {
         role: 'Sales',
         initials: 'AS',
         description: 'Qualifies inbound leads, presents your offerings, and drives conversions.',
-        available: true
+        available: true,
+        cost: 700
       },
       {
         id: 'scheduler',
@@ -342,9 +350,46 @@ if (!token) {
         role: 'Operations',
         initials: 'SC',
         description: 'Books appointments and keeps your calendar free of conflicts.',
-        available: false
+        available: false,
+        cost: 400
       }
     ];
+
+    let currentCoinBalance = 0;
+
+    async function fetchCoins() {
+      try {
+        const res = await fetch(`${API_BASE}/api/coins/balance`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const payload = await res.json();
+        if (payload.success) {
+          currentCoinBalance = payload.data.balance;
+          document.getElementById('coinBalance').textContent = currentCoinBalance;
+        }
+      } catch (e) { console.error('Failed to fetch coins', e); }
+    }
+
+    window.requestCoins = async function() {
+      const amountStr = window.prompt("How many coins would you like to request from the admin?", "500");
+      if (!amountStr) return;
+      const amount = parseInt(amountStr);
+      if (isNaN(amount) || amount <= 0) {
+        alert("Please enter a valid positive number.");
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/coins/request`, {
+          method: 'POST',
+          headers: { "Authorization": `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount: amount })
+        });
+        const payload = await res.json();
+        alert(payload.message || (payload.success ? "Request submitted." : "Failed to request."));
+      } catch (e) {
+        alert("Network error while requesting coins.");
+      }
+    };
 
     function getBusiness() {
       try {
@@ -424,6 +469,7 @@ if (!token) {
         <div class="tear-line" aria-hidden="true"></div>
         <div class="badge-top">
           <span class="badge-ribbon">${emp.role}</span>
+          <span class="badge-soon" style="color:var(--accent);">Cost: ${emp.cost} Coins</span>
         </div>
         <div class="badge-avatar">${emp.initials}</div>
         <h3 class="badge-name">${emp.name}</h3>
@@ -466,15 +512,26 @@ if (!token) {
       actionBtn.addEventListener('click', async () => {
         const currentlyActive = statusRow.dataset.state === 'active';
         const nextActive = !currentlyActive;
+        
+        if (!currentlyActive && currentCoinBalance < emp.cost) {
+          alert(`Insufficient coins. You need ${emp.cost} coins to hire ${emp.name}, but you only have ${currentCoinBalance} coins. Please request more.`);
+          return;
+        }
+
         if (currentlyActive) {
-          const confirmed = window.confirm(`Fire ${emp.name}? This turns the feature off for ${business.name}.`);
+          const confirmed = window.confirm(`Fire ${emp.name}? This turns the feature off for ${business.name}. You will not be refunded the hire cost.`);
+          if (!confirmed) return;
+        } else {
+          const confirmed = window.confirm(`Hire ${emp.name} for ${emp.cost} coins? This will be deducted from your balance.`);
           if (!confirmed) return;
         }
+        
         actionBtn.disabled = true;
         actionBtn.textContent = nextActive ? 'Hiring…' : 'Firing…';
         try {
           await setStatus(emp.id, nextActive);
           paint(nextActive);
+          await fetchCoins(); // Refresh balance
         } catch (err) {
           paintError(err.message);
         }
@@ -492,7 +549,7 @@ if (!token) {
         <div class="tear-line" aria-hidden="true"></div>
         <div class="badge-top">
           <span class="badge-ribbon is-muted">${emp.role}</span>
-          <span class="badge-soon">Coming soon</span>
+          <span class="badge-soon">Cost: ${emp.cost} Coins</span>
         </div>
         <div class="badge-avatar is-muted">${emp.initials}</div>
         <h3 class="badge-name">${emp.name}</h3>
@@ -520,7 +577,7 @@ if (!token) {
       `;
     }
 
-    function init() {
+    async function init() {
       const business = getBusiness();
       if (!business) {
         showAccountError();
@@ -528,6 +585,7 @@ if (!token) {
       }
       renderHeader(business);
       buildRoster(business);
+      await fetchCoins();
     }
 
     document.addEventListener('DOMContentLoaded', init);

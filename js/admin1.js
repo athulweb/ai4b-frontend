@@ -10,9 +10,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const tableBody = document.getElementById('businessTableBody');
     const searchInput = document.getElementById('searchInput');
     let allBusinesses = [];
+    let allCoinBalances = {};
 
     // Load initial data
     loadBusinesses();
+    loadCoinRequests();
 
     // ----------------------------------------------------------
     // Small helpers
@@ -36,8 +38,45 @@ document.addEventListener('DOMContentLoaded', () => {
     // Data loading
     // ----------------------------------------------------------
 
+    async function loadCoinRequests() {
+        const response = await apiRequest('/admin/coins/requests');
+        if (response && response.success) {
+            allCoinBalances = response.data.balances || {};
+            renderCoinRequests(response.data.requests || []);
+            // re-render table to update coins if businesses are already loaded
+            if (allBusinesses.length > 0) renderTable(allBusinesses);
+        }
+    }
+
+    function renderCoinRequests(requests) {
+        const tbody = document.getElementById('coinRequestsBody');
+        tbody.innerHTML = '';
+        
+        const pending = requests.filter(r => r.status === 'pending');
+        
+        if (pending.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center">No pending requests.</td></tr>';
+            return;
+        }
+
+        pending.forEach(r => {
+            const tr = document.createElement('tr');
+            const date = new Date(r.created_at || Date.now()).toLocaleDateString();
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(r.business_name)}</strong></td>
+                <td>${escapeHtml(r.amount)}</td>
+                <td>${date}</td>
+                <td>
+                    <button class="btn btn-sm btn-success" onclick="approveCoinRequest('${r.id}')">Approve</button>
+                    <button class="btn btn-sm btn-danger" onclick="rejectCoinRequest('${r.id}')">Reject</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
     async function loadBusinesses() {
-        tableBody.innerHTML = '<tr><td colspan="6" class="text-center">Loading businesses...</td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="7" class="text-center">Loading businesses...</td></tr>';
 
         const response = await apiRequest('/admin/businesses');
 
@@ -48,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateStats(response.data.stats);
             renderTable(allBusinesses);
         } else {
-            tableBody.innerHTML = '<tr><td colspan="6" class="text-center">Failed to load businesses.</td></tr>';
+            tableBody.innerHTML = '<tr><td colspan="7" class="text-center">Failed to load businesses.</td></tr>';
             showToast((response && response.message) || 'Failed to load businesses', 'error');
         }
     }
@@ -76,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderTable(businesses) {
         tableBody.innerHTML = '';
         if (businesses.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="6" class="text-center">No businesses found.</td></tr>';
+            tableBody.innerHTML = '<tr><td colspan="7" class="text-center">No businesses found.</td></tr>';
             return;
         }
 
@@ -102,12 +141,17 @@ document.addEventListener('DOMContentLoaded', () => {
             actions += ` <button class="btn btn-sm btn-outline" onclick="deleteBusiness('${id}')">Delete</button>`;
 
             const date = new Date(b.created_at || Date.now()).toLocaleDateString();
+            const coins = allCoinBalances[id] || 0;
 
             tr.innerHTML = `
                 <td><strong>${escapeHtml(b.business_name)}</strong></td>
                 <td>${escapeHtml(b.owner_name)}</td>
                 <td>${escapeHtml(b.business_category) || '-'}</td>
                 <td><span class="badge badge-${status}">${escapeHtml(b.status)}</span></td>
+                <td>
+                    ${coins}
+                    <button class="btn btn-sm btn-outline" style="padding: 2px 6px; margin-left: 5px;" onclick="adjustCoins('${id}')">+/-</button>
+                </td>
                 <td>${date}</td>
                 <td>${actions}</td>
             `;
@@ -175,6 +219,45 @@ document.addEventListener('DOMContentLoaded', () => {
             loadBusinesses();
         } else {
             showToast((response && response.message) || 'Error deleting business', 'error');
+        }
+    };
+
+    window.adjustCoins = async function(id) {
+        const amountStr = prompt("Enter amount to ADD (positive) or REDUCE (negative):");
+        if (!amountStr) return;
+        const amount = parseInt(amountStr);
+        if (isNaN(amount)) return alert("Invalid amount.");
+
+        const response = await apiRequest('/admin/coins/adjust', 'POST', {
+            business_id: id,
+            operation: 'add',
+            amount: amount
+        });
+        if (response && response.success) {
+            showToast(`Coins adjusted successfully.`);
+            loadCoinRequests(); // Refresh balances
+        } else {
+            showToast((response && response.message) || 'Failed to adjust coins', 'error');
+        }
+    };
+
+    window.approveCoinRequest = async function(reqId) {
+        const response = await apiRequest('/admin/coins/approve-request', 'POST', { request_id: reqId });
+        if (response && response.success) {
+            showToast('Request approved.');
+            loadCoinRequests();
+        } else {
+            showToast((response && response.message) || 'Failed to approve request', 'error');
+        }
+    };
+
+    window.rejectCoinRequest = async function(reqId) {
+        const response = await apiRequest('/admin/coins/reject-request', 'POST', { request_id: reqId });
+        if (response && response.success) {
+            showToast('Request rejected.');
+            loadCoinRequests();
+        } else {
+            showToast((response && response.message) || 'Failed to reject request', 'error');
         }
     };
 });
