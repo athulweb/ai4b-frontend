@@ -329,12 +329,12 @@ if (!token) {
         available: true
       },
       {
-        id: 'sales-assistant',
-        name: 'Sales Assistant',
+        id: 'sales',
+        name: 'AI Sales',
         role: 'Sales',
-        initials: 'SA',
-        description: 'Qualifies inbound leads and follows up with prospects so no inquiry goes cold.',
-        available: false
+        initials: 'AS',
+        description: 'Qualifies inbound leads, presents your offerings, and drives conversions.',
+        available: true
       },
       {
         id: 'scheduler',
@@ -367,23 +367,29 @@ if (!token) {
       return letters.join('') || '•';
     }
 
-    async function fetchStatus(business) {
-      const res = await fetch(`${API_BASE}/api/customer-care/status?business_id=${encodeURIComponent(business.id)}`, {headers: { "Authorization": `Bearer ${token}`,
-                  'Content-Type': 'application/json' },});
+    async function fetchStatus(empId) {
+      const res = await fetch(`${API_BASE}/api/employees/status/${encodeURIComponent(empId)}`, {
+        headers: { 
+          "Authorization": `Bearer ${token}`,
+          'Content-Type': 'application/json' 
+        }
+      });
       let payload;
       try { payload = await res.json(); } catch (e) { throw new Error('Network error'); }
       if (!payload.success) throw new Error(payload.message || 'Unable to load status');
       return !!payload.data.active;
     }
 
-    async function setStatus(business, active) {
+    async function setStatus(empId, active) {
       const action = active ? 'hire' : 'fire';
       const res = await fetch(`${API_BASE}/api/employees/${action}`, {
         method: 'POST',
-        headers: { "Authorization": `Bearer ${token}`,
-                  'Content-Type': 'application/json' },
+        headers: { 
+          "Authorization": `Bearer ${token}`,
+          'Content-Type': 'application/json' 
+        },
         body: JSON.stringify({
-          employee_name: 'customer-care'
+          employee_id: empId
         })
       });
       let payload;
@@ -455,7 +461,7 @@ if (!token) {
         hint.textContent = 'Refresh the page to try again.';
       }
 
-      fetchStatus(business).then(paint).catch(err => paintError(err.message));
+      fetchStatus(emp.id).then(paint).catch(err => paintError(err.message));
 
       actionBtn.addEventListener('click', async () => {
         const currentlyActive = statusRow.dataset.state === 'active';
@@ -467,7 +473,7 @@ if (!token) {
         actionBtn.disabled = true;
         actionBtn.textContent = nextActive ? 'Hiring…' : 'Firing…';
         try {
-          await setStatus(business, nextActive);
+          await setStatus(emp.id, nextActive);
           paint(nextActive);
         } catch (err) {
           paintError(err.message);
