@@ -10,10 +10,15 @@
   --champagne-100: #f8f2e4;
   --champagne-200: #f0e6cd;
 
-  --onyx-900:  #100d08;
+  /*--onyx-900:  #100d08;
   --onyx-800:  #1a150d;
   --onyx-700:  #251e13;
-  --onyx-600:  #332918;
+  --onyx-600:  #332918;*/
+
+  --onyx-900:  #121212;
+  --onyx-800:  #3b3b3b;
+  --onyx-700:  #2a2a2a;
+  --onyx-600:  #514f4d;
 
   --gold-100: #f4e6bb;
   --gold-200: #eed89a;
@@ -834,4 +839,75 @@ label {
 @media (prefers-reduced-motion: reduce) {
   .ambient-blob, .brand-mark, #greetingText, .stat-card { animation: none !important; }
   * { transition-duration: 0.01ms !important; }
+}
+
+/* ==========================================
+   Activity Feed
+========================================== */
+
+.activity-feed{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+}
+
+.feed-item{
+    display:flex;
+    gap:16px;
+    padding:18px;
+    border:1px solid var(--border-soft);
+    border-radius:14px;
+    background:#fff;
+    transition:.25s;
+}
+
+.feed-item:hover{
+    transform:translateY(-2px);
+    box-shadow:var(--shadow-sm);
+}
+
+.feed-icon{
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:var(--gold-gradient);
+    color:var(--onyx-900);
+    flex-shrink:0;
+}
+
+.feed-content{
+    flex:1;
+}
+
+.feed-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:6px;
+}
+
+.feed-title{
+    font-weight:700;
+    font-size:1rem;
+}
+
+.feed-meta{
+    font-size:.8rem;
+    color:var(--ink-500);
+}
+
+.feed-message{
+    color:var(--ink-700);
+    line-height:1.6;
+}
+
+.feed-badges{
+    margin-top:10px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
 }

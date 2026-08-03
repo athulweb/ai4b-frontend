@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setUser(response.data.user);
 
         const role = response.data.user && response.data.user.role;
-        window.location.href = role === 'admin' ? 'admin.html' : 'dashboard.html';
+        window.location.href = role === 'admin' ? 'admin.html' : 'dash.html';
         return; // navigating away, no need to reset the button
       }
 

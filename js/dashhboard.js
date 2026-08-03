@@ -367,6 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadEmployeeStats();
     loadCoinBalance();
+    loadFeed();
 
     // =====================================================
     // Buy Coins modal (lives on the dashboard, not tucked
@@ -437,5 +438,107 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalHtml; }
             }
         });
+    }
+
+    async function loadFeed(){
+
+        const container=document.getElementById("activityFeed");
+
+        if(!container) return;
+
+        const response=await apiRequest("/feed");
+
+        if(!response || response.success===false){
+
+            container.innerHTML=`
+            <div class="activity-empty">
+                <i data-lucide="alert-circle"></i>
+                <p>Unable to load activity.</p>
+            </div>
+            `;
+
+            if(window.lucide) lucide.createIcons();
+
+            return;
+        }
+
+        const feeds=response.data?.feeds || [];
+
+        if(feeds.length===0){
+
+            container.innerHTML=`
+            <div class="activity-empty">
+                <i data-lucide="activity"></i>
+                <p>No recent activity.</p>
+            </div>
+            `;
+
+            if(window.lucide) lucide.createIcons();
+
+            return;
+        }
+
+        container.innerHTML=`<div class="activity-feed"></div>`;
+
+        const list=container.querySelector(".activity-feed");
+
+        feeds.forEach(feed=>{
+
+            const date=new Date(feed.created_at);
+
+            const item=document.createElement("div");
+
+            item.className="feed-item";
+
+            item.innerHTML=`
+
+            <div class="feed-icon">
+                <i data-lucide="sparkles"></i>
+            </div>
+
+            <div class="feed-content">
+
+                <div class="feed-header">
+
+                    <div class="feed-title">
+                        ${feed.title}
+                    </div>
+
+                    <div class="feed-meta">
+                        ${date.toLocaleString()}
+                    </div>
+
+                </div>
+
+                <div class="feed-message">
+                    ${feed.message}
+                </div>
+
+                <div class="feed-badges">
+
+                    <span class="badge badge-gold">
+                        ${feed.employee.replaceAll("_"," ")}
+                    </span>
+
+                    <span class="badge badge-warning">
+                        ${feed.priority}
+                    </span>
+
+                    <span class="badge badge-success">
+                        ${feed.type.replaceAll("_"," ")}
+                    </span>
+
+                </div>
+
+            </div>
+
+            `;
+
+            list.appendChild(item);
+
+        });
+
+        if(window.lucide) lucide.createIcons();
+
     }
 });
