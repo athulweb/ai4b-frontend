@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Care Dashboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+    --paper:#ffffff;
+    --canvas:#f6f6f3;
+    --hairline:#e7e7e2;
+
+    --ink:#14171c;
+    --ink-soft:#6e7278;
+    --ink-faint:#84888c;
+
+    --navy:#0e2238;
+    --gold:#a9812e;
+    --gold-text:#8a6a26;
+    --gold-soft:#f3ecda;
+    --moss:#3f6b4f;
+    --moss-soft:#e8f0ea;
+    --danger:#a5432f;
+    --danger-text:#8a3822;
+    --danger-soft:#f5e6e1;
+
+    --radius-lg:20px;
+    --radius-md:12px;
+    --radius-sm:8px;
+
+    --shadow-soft:0 1px 2px rgba(14,34,56,.05);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- customer care sharing ---------- */
+
+.customer-care-share{
+    background:var(--gold-soft);
+    border:1px solid rgba(169,129,46,.28);
+    border-radius:var(--radius-md);
+    padding:10px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    cursor:pointer;
+    color:var(--gold-text);
+    font-family:inherit;
+    font-size:13px;
+    font-weight:700;
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+}
+
+.customer-care-share:hover{
+    background:#eee4c9;
+    border-color:rgba(169,129,46,.45);
+    transform:translateY(-1px);
+}
+
+.customer-care-share svg{
+    flex-shrink:0;
+}
+
+.share-panel{
+    display:none;
+    margin-bottom:20px;
+    background:var(--paper);
+    border:1px solid var(--hairline);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    box-shadow:var(--shadow-soft);
+}
+
+.share-panel.is-open{
+    display:block;
+}
+
+.share-panel-rule{
+    height:3px;
+    background:linear-gradient(
+        90deg,
+        var(--gold),
+        rgba(169,129,46,.12)
+    );
+}
+
+.share-panel-content{
+    padding:24px 28px 28px;
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:28px;
+    align-items:center;
+}
+
+.share-panel-title{
+    font-family:'Fraunces',serif;
+    font-size:24px;
+    font-weight:500;
+    color:var(--ink);
+    margin-bottom:5px;
+}
+
+.share-panel-description{
+    color:var(--ink-soft);
+    font-size:13.5px;
+    margin-bottom:18px;
+}
+
+.share-url-row{
+    display:flex;
+    gap:8px;
+    width:100%;
+}
+
+.share-url{
+    flex:1;
+    min-width:0;
+    padding:12px 14px;
+    border:1px solid var(--hairline);
+    border-radius:var(--radius-sm);
+    background:var(--canvas);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:13px;
+}
+
+.share-url:focus{
+    outline:none;
+    border-color:var(--navy);
+    box-shadow:0 0 0 3px rgba(14,34,56,.07);
+}
+
+.share-action{
+    border:1px solid var(--hairline);
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:var(--radius-sm);
+    padding:11px 14px;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .2s ease,border-color .2s ease;
+}
+
+.share-action:hover{
+    background:var(--canvas);
+    border-color:#d3d3ce;
+}
+
+.share-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
+}
+
+.share-status{
+    min-height:20px;
+    margin-top:8px;
+    font-size:12px;
+    color:var(--moss);
+}
+
+.share-qr{
+    width:190px;
+    height:190px;
+    padding:10px;
+    background:#fff;
+    border:1px solid var(--hairline);
+    border-radius:var(--radius-md);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.share-qr img{
+    width:100%;
+    height:100%;
+    display:block;
+}
+
+@media (max-width:720px){
+    .share-panel-content{
+        grid-template-columns:1fr;
+    }
+
+    .share-qr{
+        width:180px;
+        height:180px;
+        margin:0 auto;
+    }
+}
+
+@media (max-width:560px){
+    .share-url-row{
+        flex-direction:column;
+    }
+
+    .share-action{
+        width:100%;
+    }
+
+    .share-actions{
+        flex-direction:column;
+    }
+
+    .customer-care-share span{
+        display:none;
+    }
+}
+
+/* ---------- top bar ---------- */
+
+.topbar{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--hairline);
+}
+
+.topbar-inner{
+    max-width:1040px;
+    margin:0 auto;
+    padding:20px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    min-width:0;
+}
+
+.brand-mark{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:44px;
+    height:44px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:var(--gold-soft);
+}
+
+.brand-text h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:21px;
+    line-height:1.2;
+    letter-spacing:-.01em;
+    color:var(--ink);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.brand-subtitle{
+    margin-top:3px;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+}
+
+#knowledge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 16px;
+    border-radius:999px;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.01em;
+    white-space:nowrap;
+    background:var(--gold-soft);
+    color:var(--gold-text);
+    border:1px solid rgba(169,129,46,.28);
+}
+
+#knowledge::before{
+    content:"";
+    width:6px;
+    height:6px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:var(--gold);
+}
+
+#knowledge:has(.status){
+    background:var(--moss-soft);
+    color:var(--moss);
+    border-color:rgba(63,107,79,.28);
+}
+
+#knowledge:has(.status)::before{
+    background:var(--moss);
+}
+
+#knowledge:has(.status-danger){
+    background:var(--danger-soft);
+    color:var(--danger-text);
+    border-color:rgba(165,67,47,.28);
+}
+
+#knowledge:has(.status-danger)::before{
+    background:var(--danger);
+}
+
+.status,
+.status-danger{
+    color:inherit;
+    font-weight:inherit;
+}
+
+/* ---------- layout ---------- */
+
+.container{
+    max-width:1040px;
+    margin:0 auto;
+    padding:40px 28px 24px;
+    opacity:0;
+    transform:translateY(10px);
+    transition:opacity .6s ease, transform .6s ease;
+}
+
+body.is-loaded .container{
+    opacity:1;
+    transform:translateY(0);
+}
+
+body:not(.is-loaded) .brand-text h1{
+    animation:pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse{
+    0%,100%{ opacity:1; }
+    50%{ opacity:.4; }
+}
+
+/* ---------- statement / ledger ---------- */
+
+.statement{
+    background:var(--paper);
+    border:1px solid var(--hairline);
+    border-radius:var(--radius-lg);
+    margin-bottom:20px;
+    overflow:hidden;
+    box-shadow:var(--shadow-soft);
+}
+
+.statement-rule{
+    height:3px;
+    background:linear-gradient(90deg,var(--gold),rgba(169,129,46,.12));
+}
+
+.statement--secondary .statement-rule{
+    background:linear-gradient(90deg,var(--navy),rgba(14,34,56,.12));
+}
+
+.statement-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:22px 28px 0;
+}
+
+.eyebrow{
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--navy);
+}
+
+.statement--secondary .eyebrow{
+    color:var(--gold-text);
+}
+
+.statement--tertiary .statement-rule{
+    background:linear-gradient(90deg,var(--moss),rgba(63,107,79,.12));
+}
+
+.statement--tertiary .eyebrow{
+    color:var(--moss);
+}
+
+.statement-caption{
+    font-size:13px;
+    color:var(--ink-soft);
+}
+
+.ledger{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    margin-top:18px;
+}
+
+.ledger-entry{
+    padding:16px 28px 26px;
+    border-right:1px solid var(--hairline);
+}
+
+.ledger-entry:last-child{
+    border-right:none;
+}
+
+.ledger-label{
+    display:block;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+}
+
+.ledger-value{
+    display:block;
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:32px;
+    letter-spacing:-.01em;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+}
+
+/* ---------- search ---------- */
+
+.search-section{
+    margin:32px 0 30px;
+}
+
+.search-field{
+    position:relative;
+    display:block;
+}
+
+.search-icon{
+    position:absolute;
+    left:18px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--ink-faint);
+    pointer-events:none;
+}
+
+#search{
+    width:100%;
+    padding:14px 18px 14px 46px;
+    border:1px solid var(--hairline);
+    border-radius:var(--radius-md);
+    background:var(--canvas);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:14.5px;
+    transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+#search::placeholder{
+    color:var(--ink-faint);
+}
+
+#search:focus{
+    outline:none;
+    border-color:var(--navy);
+    background:var(--paper);
+    box-shadow:0 0 0 3px rgba(14,34,56,.07);
+}
+
+.no-results{
+    margin-top:12px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+}
+
+.no-results[hidden]{
+    display:none;
+}
+
+/* ---------- record ---------- */
+
+.record-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:14px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--hairline);
+}
+
+.record-count{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+}
+
+.record--attention .eyebrow{
+    color:var(--danger-text);
+}
+
+.entry{
+    padding:22px 18px;
+    margin:0 -18px;
+    border-bottom:1px solid var(--hairline);
+    border-radius:var(--radius-sm);
+    transition:background .2s ease;
+}
+
+.entry:last-child{
+    border-bottom:none;
+}
+
+.entry:hover{
+    background:var(--canvas);
+}
+
+.entry-row{
+    display:flex;
+    gap:14px;
+    margin-bottom:12px;
+}
+
+.entry-row--a{
+    margin-bottom:16px;
+}
+
+.entry-tag{
+    flex-shrink:0;
+    width:78px;
+    padding-top:3px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--navy);
+}
+
+.entry-tag--a{
+    color:var(--gold-text);
+}
+
+.entry-text{
+    flex:1;
+    min-width:0;
+    color:var(--ink);
+    white-space:pre-wrap;
+    line-height:1.65;
+}
+
+.entry-row--a .entry-text{
+    color:var(--ink-soft);
+}
+
+.entry-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 22px;
+    padding-left:92px;
+    font-size:12.5px;
+    color:var(--ink-faint);
+}
+
+.entry-meta-item{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.entry-meta-item strong{
+    color:var(--ink-soft);
+    font-weight:600;
+}
+
+/* ---------- empty / no-match states ---------- */
+
+.empty-state{
+    padding:70px 20px;
+    text-align:center;
+}
+
+.empty-title{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:19px;
+    color:var(--ink);
+    margin-bottom:8px;
+}
+
+.empty-body{
+    max-width:360px;
+    margin:0 auto;
+    font-size:13.5px;
+    color:var(--ink-soft);
+}
+
+/* ---------- footer ---------- */
+
+.page-footer{
+    text-align:center;
+    padding:36px 28px 56px;
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:13px;
+    color:var(--ink-faint);
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width:640px){
+    .ledger{
+        grid-template-columns:1fr;
+    }
+    .ledger-entry{
+        border-right:none;
+        border-bottom:1px solid var(--hairline);
+    }
+    .ledger-entry:last-child{
+        border-bottom:none;
+    }
+}
+
+@media (max-width:560px){
+    .entry-row{
+        flex-direction:column;
+        gap:4px;
+    }
+    .entry-tag{
+        width:auto;
+    }
+    .entry-meta{
+        padding-left:0;
+    }
+}
+
+/* ---------- accessibility ---------- */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible{
+    outline:2px solid var(--navy);
+    outline-offset:2px;
+}
+
+@media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+        animation-duration:.001ms !important;
+        animation-iteration-count:1 !important;
+        transition-duration:.001ms !important;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18.5" stroke="#0e2238" stroke-width="1.3"/>
+                    <circle cx="20" cy="20" r="10.5" stroke="#a9812e" stroke-width="1.3"/>
+                    <circle cx="20" cy="20" r="3" fill="#0e2238"/>
+                </svg>
+            </span>
+            <div class="brand-text">
+                <h1 id="businessName">Customer Care</h1>
+                <p class="brand-subtitle">Customer Care Overview</p>
+            </div>
+        </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+
+            <button
+                type="button"
+                class="customer-care-share"
+                id="shareCustomerCareBtn"
+                aria-expanded="false"
+                aria-controls="sharePanel"
+            >
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <path d="M8.7 13.5l6.6 3.9"></path>
+                    <path d="M15.3 6.6L8.7 10.5"></path>
+                </svg>
+
+                <span>Share Customer Care</span>
+            </button>
+
+            <div id="knowledge">—</div>
+
+        </div>
+</header>
+
+<main class="container">
+
+        <!-- Customer Care sharing -->
+    <section
+        class="share-panel"
+        id="sharePanel"
+        aria-label="Share customer care"
+    >
+        <div class="share-panel-rule"></div>
+
+        <div class="share-panel-content">
+
+            <div>
+                <div class="share-panel-title">
+                    Share Your Customer Care
+                </div>
+
+                <p class="share-panel-description">
+                    Give your customers this link to chat directly with your AI customer care assistant.
+                </p>
+
+                <div class="share-url-row">
+
+                    <input
+                        type="text"
+                        class="share-url"
+                        id="customerCareUrl"
+                        readonly
+                        aria-label="Customer care URL"
+                    >
+
+                    <button
+                        type="button"
+                        class="share-action"
+                        id="copyCustomerCareUrl"
+                    >
+                        Copy Link
+                    </button>
+
+                </div>
+
+                <div class="share-actions">
+
+                    <button
+                        type="button"
+                        class="share-action"
+                        id="nativeShareCustomerCare"
+                    >
+                        Share Link
+                    </button>
+
+                    <button
+                        type="button"
+                        class="share-action"
+                        id="downloadCustomerCareQr"
+                    >
+                        Download QR
+                    </button>
+
+                </div>
+
+                <div
+                    class="share-status"
+                    id="shareStatus"
+                    aria-live="polite"
+                ></div>
+            </div>
+
+            <div class="share-qr">
+                <img
+                    id="customerCareQr"
+                    alt="QR code for customer care"
+                >
+            </div>
+
+        </div>
+    </section>
+
+    <section class="statement" aria-label="Conversation standing">
+        <div class="statement-rule"></div>
+        <div class="statement-header">
+            <span class="eyebrow">Standing</span>
+            <span class="statement-caption">Conversation volume &amp; resolution</span>
+        </div>
+        <div class="ledger">
+            <div class="ledger-entry">
+                <span class="ledger-label">Total Messages</span>
+                <span class="ledger-value" id="messages">—</span>
+            </div>
+            <div class="ledger-entry">
+                <span class="ledger-label">Answered</span>
+                <span class="ledger-value" id="answered">—</span>
+            </div>
+            <div class="ledger-entry">
+                <span class="ledger-label">Unanswered</span>
+                <span class="ledger-value" id="unanswered">—</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="statement statement--secondary" aria-label="Plan usage">
+        <div class="statement-rule"></div>
+        <div class="statement-header">
+            <span class="eyebrow">Plan Usage</span>
+            <span class="statement-caption">Monthly plan consumption to date</span>
+        </div>
+        <div class="ledger">
+            <div class="ledger-entry">
+                <span class="ledger-label">Plan</span>
+                <span class="ledger-value" id="planName">—</span>
+            </div>
+            <div class="ledger-entry">
+                <span class="ledger-label">Used / Limit</span>
+                <span class="ledger-value" id="planUsage">—</span>
+            </div>
+            <div class="ledger-entry">
+                <span class="ledger-label">Remaining</span>
+                <span class="ledger-value" id="planRemaining">—</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="statement statement--tertiary" aria-label="Engagement activity">
+        <div class="statement-rule"></div>
+        <div class="statement-header">
+            <span class="eyebrow">Activity</span>
+            <span class="statement-caption">Engagement across conversations</span>
+        </div>
+        <div class="ledger">
+            <div class="ledger-entry">
+                <span class="ledger-label">Conversations</span>
+                <span class="ledger-value" id="conversations">—</span>
+            </div>
+            <div class="ledger-entry">
+                <span class="ledger-label">Avg Messages / Conversation</span>
+                <span class="ledger-value" id="avgMessages">—</span>
+            </div>
+            <div class="ledger-entry">
+                <span class="ledger-label">Blocked Attempts</span>
+                <span class="ledger-value" id="blocked">—</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="search-section">
+        <label class="search-field">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="M21 21l-4.3-4.3"/>
+            </svg>
+            <input type="text" id="search" placeholder="Search conversations by keyword…" autocomplete="off">
+        </label>
+        <p class="no-results" id="noResults" hidden></p>
+    </section>
+
+    <section class="record" aria-label="Conversation record">
+        <div class="record-header">
+            <span class="eyebrow">Record</span>
+            <span class="record-count" id="historyCount"></span>
+        </div>
+        <div id="history"></div>
+    </section>
+
+    <section class="record record--attention" id="needsAttentionSection" aria-label="Unanswered questions" hidden>
+        <div class="record-header">
+            <span class="eyebrow">Needs Attention</span>
+            <span class="record-count" id="unansweredCount"></span>
+        </div>
+        <div id="needsAttention"></div>
+    </section>
+
+    <section class="record" aria-label="Frequently asked questions">
+        <div class="record-header">
+            <span class="eyebrow">Frequently Asked</span>
+            <span class="record-count" id="topQuestionsCount"></span>
+        </div>
+        <div id="topQuestions"></div>
+    </section>
+
+</main>
+
+<footer class="page-footer">
+    <p>Customer care, measured and kept.</p>
+</footer>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+
+const API="http://localhost:5000";
+
+const token = localStorage.getItem("token");
+if (!token) {
+    window.location.href = "login.html";
+}
+
+/* ---------- customer care sharing ---------- */
+
+let currentUser = null;
+let customerCareUrl = "";
+
+function getCurrentUser(){
+    try{
+        const rawUser = localStorage.getItem("user");
+
+        if(!rawUser){
+            console.warn("No user found in localStorage.");
+            return null;
+        }
+
+        const user = JSON.parse(rawUser);
+
+        if(!user || !user.id){
+            console.warn("Invalid user object in localStorage.");
+            return null;
+        }
+
+        return user;
+
+    }catch(error){
+        console.error("Unable to read user from localStorage:", error);
+        return null;
+    }
+}
+
+function buildCustomerCareUrl(userId){
+
+    const baseUrl =
+        window.location.origin +
+        window.location.pathname
+            .split("/")
+            .slice(0, -1)
+            .join("/");
+
+    return `${baseUrl}/chat?id=${encodeURIComponent(userId)}`;
+}
+
+function initializeCustomerCareSharing(){
+
+    currentUser = getCurrentUser();
+
+    if(!currentUser){
+        return;
+    }
+
+    customerCareUrl = buildCustomerCareUrl(currentUser.id);
+
+    const urlInput =
+        document.getElementById("customerCareUrl");
+
+    const qrImage =
+        document.getElementById("customerCareQr");
+
+    if(urlInput){
+        urlInput.value = customerCareUrl;
+    }
+
+    /*
+     * Generate QR code into a temporary container.
+     * qrcode.js creates a canvas/image inside it.
+     */
+    if(qrImage && typeof QRCode !== "undefined"){
+
+        const qrContainer =
+            document.createElement("div");
+
+        qrContainer.style.display = "none";
+
+        document.body.appendChild(qrContainer);
+
+        new QRCode(qrContainer,{
+            text: customerCareUrl,
+            width: 300,
+            height: 300,
+            correctLevel: QRCode.CorrectLevel.M
+        });
+
+        setTimeout(()=>{
+
+            const generatedCanvas =
+                qrContainer.querySelector("canvas");
+
+            const generatedImage =
+                qrContainer.querySelector("img");
+
+            if(generatedCanvas){
+
+                qrImage.src =
+                    generatedCanvas.toDataURL("image/png");
+
+            }else if(generatedImage){
+
+                qrImage.src =
+                    generatedImage.src;
+            }
+
+            qrContainer.remove();
+
+        },100);
+
+    }else{
+
+        console.warn(
+            "QR library is not available."
+        );
+
+    }
+}
+
+function setShareStatus(message){
+
+    const status =
+        document.getElementById("shareStatus");
+
+    if(!status) return;
+
+    status.textContent = message;
+
+    clearTimeout(setShareStatus.timer);
+
+    setShareStatus.timer = setTimeout(()=>{
+        status.textContent = "";
+    },3000);
+}
+
+
+/* Open / close sharing panel */
+
+document
+    .getElementById("shareCustomerCareBtn")
+    .addEventListener("click",()=>{
+
+        const panel =
+            document.getElementById("sharePanel");
+
+        const button =
+            document.getElementById("shareCustomerCareBtn");
+
+        const isOpen =
+            panel.classList.toggle("is-open");
+
+        button.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
+        if(isOpen){
+            panel.scrollIntoView({
+                behavior:"smooth",
+                block:"nearest"
+            });
+        }
+    });
+
+
+/* Copy link */
+
+document
+    .getElementById("copyCustomerCareUrl")
+    .addEventListener("click",async()=>{
+
+        if(!customerCareUrl){
+            setShareStatus("Customer care link is not available.");
+            return;
+        }
+
+        try{
+
+            await navigator.clipboard.writeText(
+                customerCareUrl
+            );
+
+            setShareStatus("Customer care link copied.");
+
+        }catch(error){
+
+            const input =
+                document.getElementById("customerCareUrl");
+
+            input.focus();
+            input.select();
+
+            document.execCommand("copy");
+
+            setShareStatus("Customer care link copied.");
+
+        }
+    });
+
+
+/* Native device sharing */
+
+document
+    .getElementById("nativeShareCustomerCare")
+    .addEventListener("click",async()=>{
+
+        if(!customerCareUrl){
+            setShareStatus("Customer care link is not available.");
+            return;
+        }
+
+        if(navigator.share){
+
+            try{
+
+                await navigator.share({
+                    title:
+                        currentUser.business_name
+                        ? `${currentUser.business_name} Customer Care`
+                        : "Customer Care",
+
+                    text:
+                        "Chat with our customer care assistant.",
+
+                    url:customerCareUrl
+                });
+
+            }catch(error){
+
+                /*
+                 * User cancelling the native share dialog
+                 * is not an actual error.
+                 */
+
+                if(error.name !== "AbortError"){
+                    console.error(
+                        "Share failed:",
+                        error
+                    );
+                }
+
+            }
+
+        }else{
+
+            try{
+
+                await navigator.clipboard.writeText(
+                    customerCareUrl
+                );
+
+                setShareStatus(
+                    "Sharing is not supported here. Link copied instead."
+                );
+
+            }catch(error){
+
+                setShareStatus(
+                    "Copy the customer care link manually."
+                );
+
+            }
+
+        }
+    });
+
+
+/* Download QR code */
+
+document
+    .getElementById("downloadCustomerCareQr")
+    .addEventListener("click",()=>{
+
+        const qrImage =
+            document.getElementById("customerCareQr");
+
+        if(!qrImage || !qrImage.src){
+
+            setShareStatus(
+                "QR code is not ready yet."
+            );
+
+            return;
+        }
+
+        const link =
+            document.createElement("a");
+
+        link.href = qrImage.src;
+
+        link.download =
+            `${currentUser?.username || "customer-care"}-qr.png`;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setShareStatus(
+            "QR code downloaded."
+        );
+    });
+
+async function loadDashboard(){
+
+try{
+
+const res = await fetch(`${API}/api/customer-care/dashboard`, {
+    method: "GET",
+    headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+    }
+});
+
+if (!res.ok) {
+    const err = await res.json().catch(()=>({}));
+
+    alert(err.message || "Unable to load dashboard");
+
+    return;
+}
+
+const json=await res.json();
+
+const data=json.data || {};
+
+const plan=data.plan_status || {};
+
+const unanswered=data.unanswered_questions || [];
+
+renderPlanBadge(plan);
+
+document.getElementById("messages").textContent=fmt(data.total_visitor_messages);
+
+document.getElementById("answered").textContent=fmt(data.total_ai_responses);
+
+document.getElementById("unanswered").textContent=fmt(unanswered.length);
+
+document.getElementById("planName").textContent=plan.plan_name || "—";
+
+document.getElementById("planUsage").textContent=`${fmt(plan.used)} / ${fmt(plan.monthly_limit)}`;
+
+document.getElementById("planRemaining").textContent=fmt(plan.remaining);
+
+document.getElementById("conversations").textContent=fmt(data.total_conversations);
+
+document.getElementById("avgMessages").textContent=fmtAvg(data.avg_messages_per_conv);
+
+document.getElementById("blocked").textContent=fmt(data.blocked_attempts);
+
+renderConversations(data.recent_conversations || []);
+
+renderUnanswered(unanswered);
+
+renderTopQuestions(data.top_questions || []);
+
+document.body.classList.add("is-loaded");
+
+}catch(e){
+
+console.error(e);
+
+alert("Unable to load dashboard");
+
+}
+
+}
+
+function renderPlanBadge(plan){
+
+const el=document.getElementById("knowledge");
+
+const label=`${plan.plan_name || "Plan"} · ${fmt(plan.used)}/${fmt(plan.monthly_limit)} used`;
+
+if(plan.limit_reached || plan.warn_90){
+    el.innerHTML=`<span class="status-danger">${escapeHtml(label)}</span>`;
+}else if(plan.warn_70){
+    el.textContent=label;
+}else{
+    el.innerHTML=`<span class="status">${escapeHtml(label)}</span>`;
+}
+
+}
+
+function fmt(n){
+    if(n===undefined || n===null || Number.isNaN(Number(n))) return "0";
+    return Number(n).toLocaleString();
+}
+
+function fmtAvg(n){
+    if(n===undefined || n===null || Number.isNaN(Number(n))) return "—";
+    const num=Number(n);
+    return Number.isInteger(num) ? String(num) : num.toFixed(1);
+}
+
+function capitalize(str){
+    if(!str) return "—";
+    return String(str).charAt(0).toUpperCase()+String(str).slice(1);
+}
+
+function escapeHtml(str){
+    if(str===undefined || str===null) return "";
+    return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#39;");
+}
+
+function renderConversations(conversations){
+
+const box=document.getElementById("history");
+const countEl=document.getElementById("historyCount");
+
+box.innerHTML="";
+
+if(!conversations.length){
+
+    if(countEl) countEl.textContent="0 conversations";
+
+    box.innerHTML=`
+        <div class="empty-state">
+            <p class="empty-title">No conversations yet</p>
+            <p class="empty-body">Conversations will appear here once your AI assistant starts responding to customers.</p>
+        </div>
+    `;
+
+    return;
+}
+
+if(countEl) countEl.textContent = conversations.length + (conversations.length===1 ? " conversation" : " conversations");
+
+/* recent_conversations already arrives newest-first */
+conversations.forEach(chat=>{
+
+box.innerHTML+=`
+
+<article class="chat entry">
+
+<div class="entry-row entry-row--q">
+<span class="entry-tag">Opened</span>
+<p class="entry-text">${escapeHtml(chat.preview) || "No preview available"}</p>
+</div>
+
+<div class="entry-row entry-row--a">
+<span class="entry-tag entry-tag--a">Status</span>
+<p class="entry-text">${escapeHtml(capitalize(chat.status))}</p>
+</div>
+
+<div class="entry-meta">
+
+<span class="entry-meta-item">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+${chat.started_at ? new Date(chat.started_at).toLocaleString() : "-"}
+</span>
+
+<span class="entry-meta-item">
+Last activity&nbsp;<strong>${chat.last_message_at ? new Date(chat.last_message_at).toLocaleString() : "-"}</strong>
+</span>
+
+<span class="entry-meta-item">
+Messages&nbsp;<strong>${fmt(chat.message_count)}</strong>
+</span>
+
+<span class="entry-meta-item">
+AI Replies&nbsp;<strong>${fmt(chat.ai_responses)}</strong>
+</span>
+
+</div>
+
+</article>
+
+`;
+
+});
+
+}
+
+function renderUnanswered(questions){
+
+const section=document.getElementById("needsAttentionSection");
+const box=document.getElementById("needsAttention");
+const countEl=document.getElementById("unansweredCount");
+
+box.innerHTML="";
+
+if(!questions.length){
+    section.hidden=true;
+    return;
+}
+
+section.hidden=false;
+
+if(countEl) countEl.textContent = questions.length + (questions.length===1 ? " question" : " questions");
+
+questions.forEach(item=>{
+
+const text = typeof item==="string" ? item : (item.question || "");
+
+box.innerHTML+=`
+
+<article class="entry">
+
+<div class="entry-row entry-row--q">
+<span class="entry-tag">Unanswered</span>
+<p class="entry-text">${escapeHtml(text) || "—"}</p>
+</div>
+
+</article>
+
+`;
+
+});
+
+}
+
+function renderTopQuestions(questions){
+
+const box=document.getElementById("topQuestions");
+const countEl=document.getElementById("topQuestionsCount");
+
+box.innerHTML="";
+
+if(!questions.length){
+
+    if(countEl) countEl.textContent="0 questions";
+
+    box.innerHTML=`
+        <div class="empty-state">
+            <p class="empty-title">No frequent questions yet</p>
+            <p class="empty-body">Common visitor questions will show up here as more conversations come in.</p>
+        </div>
+    `;
+
+    return;
+}
+
+if(countEl) countEl.textContent = questions.length + (questions.length===1 ? " question" : " questions");
+
+questions.forEach(item=>{
+
+box.innerHTML+=`
+
+<article class="entry">
+
+<div class="entry-row entry-row--q">
+<span class="entry-tag">Asked</span>
+<p class="entry-text">${escapeHtml(item.question) || "—"}</p>
+</div>
+
+<div class="entry-meta">
+<span class="entry-meta-item">Asked&nbsp;<strong>${fmt(item.count)}</strong>&nbsp;${Number(item.count)===1 ? "time" : "times"}</span>
+</div>
+
+</article>
+
+`;
+
+});
+
+}
+
+document.getElementById("search").addEventListener("input",e=>{
+
+const value=e.target.value.toLowerCase();
+
+const chats=document.querySelectorAll(".chat");
+
+let visibleCount=0;
+
+chats.forEach(chat=>{
+
+const match=chat.innerText.toLowerCase().includes(value);
+
+chat.style.display=
+match
+?
+"block"
+:
+"none";
+
+if(match) visibleCount++;
+
+});
+
+const noResults=document.getElementById("noResults");
+
+if(noResults){
+    const showNoResults = chats.length>0 && visibleCount===0;
+    noResults.hidden = !showNoResults;
+    if(showNoResults){
+        noResults.textContent = `No conversations match "${e.target.value}".`;
+    }
+}
+
+});
+initializeCustomerCareSharing();
+loadDashboard();
+
+</script>
+</body>
+</html>

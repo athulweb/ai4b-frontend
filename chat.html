@@ -424,38 +424,46 @@
   ============================================================ */
   var CONFIG = {
     apiBase: 'http://localhost:5000',
-    statusEndpoint: '/api/customer-care/status',
-    chatEndpoint: '/api/customer-care/chat',
+    statusEndpoint:  '/api/customer-care/status',
+    chatEndpoint:    '/api/customer-care/chat',
+    historyEndpoint: '/api/customer-care/history',
     placeholders: [
       'Ask about services\u2026',
       'Ask about pricing\u2026',
       'Need support? Just ask\u2026',
       'How can we help today?'
     ],
+    loadingMessages: [
+      'Looking for the best answer\u2026',
+      'Checking the available information\u2026',
+      'Preparing a clear response\u2026',
+      'Almost ready\u2026'
+    ],
     placeholderRotateMs: 3600,
-    msPerChar: 10,
-    maxTextareaLines: 6,
-    requestTimeoutMs: 20000
+    loadingRotateMs:     3000,
+    msPerChar:           10,
+    maxTextareaLines:    6,
+    requestTimeoutMs:    45000
   };
 
   /* ============================================================
      DOM
   ============================================================ */
   var dom = {
-    header: document.getElementById('chatHeader'),
-    businessName: document.getElementById('businessName'),
-    statusDot: document.getElementById('statusDot'),
-    statusText: document.getElementById('headerStatusText'),
-    resetBtn: document.getElementById('resetBtn'),
-    chatBody: document.getElementById('chatBody'),
-    setupNotice: document.getElementById('setupNotice'),
-    scrollFab: document.getElementById('scrollFab'),
+    header:         document.getElementById('chatHeader'),
+    businessName:   document.getElementById('businessName'),
+    statusDot:      document.getElementById('statusDot'),
+    statusText:     document.getElementById('headerStatusText'),
+    resetBtn:       document.getElementById('resetBtn'),
+    chatBody:       document.getElementById('chatBody'),
+    setupNotice:    document.getElementById('setupNotice'),
+    scrollFab:      document.getElementById('scrollFab'),
     composerFooter: document.getElementById('composerFooter'),
-    composerForm: document.getElementById('composerForm'),
-    composerInput: document.getElementById('composerInput'),
+    composerForm:   document.getElementById('composerForm'),
+    composerInput:  document.getElementById('composerInput'),
     placeholderFader: document.getElementById('placeholderFader'),
-    sendBtn: document.getElementById('sendBtn'),
-    composerHint: document.getElementById('composerHint')
+    sendBtn:        document.getElementById('sendBtn'),
+    composerHint:   document.getElementById('composerHint')
   };
 
   /* ============================================================
@@ -479,15 +487,39 @@
     formatTime: function (date) {
       try {
         return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
-      } catch (e) {
-        return '';
-      }
+      } catch (e) { return ''; }
     },
     prefersReducedMotion: function () {
       return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     },
     uid: function () {
-      return Math.random().toString(36).slice(2, 10);
+      return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+  };
+
+  /* ============================================================
+     VISITOR TOKEN — stored in sessionStorage so a page refresh
+     within the same browser session re-uses the same token.
+     When the user closes the tab/browser, sessionStorage is
+     cleared and a fresh token will be assigned by the backend
+     on the next session.
+  ============================================================ */
+  var VisitorToken = {
+    _key: 'cc_visitor_token',
+    get: function () {
+      return sessionStorage.getItem(this._key) || '';
+    },
+    set: function (token) {
+      if (token) sessionStorage.setItem(this._key, token);
+    },
+    /** Generate a local candidate token if backend hasn't assigned one yet. */
+    ensure: function () {
+      var existing = this.get();
+      if (!existing) {
+        existing = 'vt_' + Utils.uid();
+        sessionStorage.setItem(this._key, existing);
+      }
+      return existing;
     }
   };
 
@@ -496,32 +528,20 @@
      assistant returns is inert text unless we explicitly wrap it.
   ============================================================ */
   var Markdown = (function () {
-
     function inline(text) {
       var store = [];
-      function stash(html) {
-        store.push(html);
-        return '\u0000' + (store.length - 1) + '\u0000';
-      }
-
-      // inline code (protected first so its contents are never re-processed)
+      function stash(html) { store.push(html); return '\u0000' + (store.length - 1) + '\u0000'; }
       text = text.replace(/`([^`]+)`/g, function (m, code) {
         return stash('<code class="inline-code">' + code + '</code>');
       });
-
-      // links [label](url)
       text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, label, url) {
         var safe = Utils.sanitizeUrl(url);
         return stash('<a href="' + safe + '" target="_blank" rel="noopener noreferrer">' + label + '</a>');
       });
-
-      // bold
       text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
       text = text.replace(/__(.+?)__/g, '<strong>$1</strong>');
-      // italics
       text = text.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
       text = text.replace(/(?<!_)_(?!_)(.+?)(?<!_)_(?!_)/g, '<em>$1</em>');
-
       text = text.replace(/\u0000(\d+)\u0000/g, function (m, i) { return store[Number(i)]; });
       return text;
     }
@@ -529,21 +549,15 @@
     function isSeparatorRow(line) {
       return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line);
     }
-
     function splitRow(line) {
       var cells = line.split('|').map(function (c) { return c.trim(); });
-      return cells.filter(function (c, idx, arr) {
-        return !(c === '' && (idx === 0 || idx === arr.length - 1));
-      });
+      return cells.filter(function (c, idx, arr) { return !(c === '' && (idx === 0 || idx === arr.length - 1)); });
     }
 
     function render(raw) {
       var escaped = Utils.escapeHtml(raw).replace(/\r\n?/g, '\n');
       var lines = escaped.split('\n');
-      var out = [];
-      var i = 0;
-      var listBuf = null;
-      var quoteBuf = null;
+      var out = [], i = 0, listBuf = null, quoteBuf = null;
 
       function flushList() {
         if (listBuf) {
@@ -561,50 +575,32 @@
 
       while (i < lines.length) {
         var line = lines[i];
-
-        // fenced code block
         var fence = line.match(/^```(\w*)\s*$/);
         if (fence) {
           flushList(); flushQuote();
-          var lang = fence[1];
-          var codeLines = [];
+          var lang = fence[1], codeLines = [];
           i++;
           while (i < lines.length && !/^```\s*$/.test(lines[i])) { codeLines.push(lines[i]); i++; }
           i++;
-          out.push(
-            '<div class="md-code-block"><button type="button" class="md-copy-btn" data-copy>Copy</button><code' +
-            (lang ? ' class="language-' + lang + '"' : '') + '>' + codeLines.join('\n') + '</code></div>'
-          );
+          out.push('<div class="md-code-block"><button type="button" class="md-copy-btn" data-copy>Copy</button><code' + (lang ? ' class="language-' + lang + '"' : '') + '>' + codeLines.join('\n') + '</code></div>');
           continue;
         }
-
-        // heading
         var heading = line.match(/^(#{1,6})\s+(.*)$/);
         if (heading) {
           flushList(); flushQuote();
           var level = heading[1].length;
           out.push('<h' + level + '>' + inline(heading[2]) + '</h' + level + '>');
-          i++;
-          continue;
+          i++; continue;
         }
-
-        // blockquote (escaped '>' becomes '&gt;')
         var quote = line.match(/^&gt;\s?(.*)$/);
         if (quote) {
           flushList();
           if (!quoteBuf) quoteBuf = [];
-          quoteBuf.push(quote[1]);
-          i++;
-          continue;
-        } else {
-          flushQuote();
-        }
-
-        // table
+          quoteBuf.push(quote[1]); i++; continue;
+        } else { flushQuote(); }
         if (/\|/.test(line) && lines[i + 1] !== undefined && isSeparatorRow(lines[i + 1])) {
           flushList();
-          var header = splitRow(line);
-          var rows = [];
+          var header = splitRow(line), rows = [];
           i += 2;
           while (i < lines.length && /\|/.test(lines[i])) { rows.push(splitRow(lines[i])); i++; }
           var thead = '<thead><tr>' + header.map(function (c) { return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead>';
@@ -612,42 +608,22 @@
           out.push('<div class="md-table-wrap"><table>' + thead + tbody + '</table></div>');
           continue;
         }
-
-        // unordered list
         var ul = line.match(/^\s*[-*+]\s+(.*)$/);
         if (ul) {
           flushQuote();
           if (!listBuf || listBuf.type !== 'ul') { flushList(); listBuf = { type: 'ul', items: [] }; }
-          listBuf.items.push(ul[1]);
-          i++;
-          continue;
+          listBuf.items.push(ul[1]); i++; continue;
         }
-
-        // ordered list
         var ol = line.match(/^\s*\d+\.\s+(.*)$/);
         if (ol) {
           flushQuote();
           if (!listBuf || listBuf.type !== 'ol') { flushList(); listBuf = { type: 'ol', items: [] }; }
-          listBuf.items.push(ol[1]);
-          i++;
-          continue;
+          listBuf.items.push(ol[1]); i++; continue;
         }
-
         flushList();
-
         if (line.trim() === '') { i++; continue; }
-
-        // paragraph — gather until blank line or the next block marker
-        var para = [line];
-        i++;
-        while (
-          i < lines.length && lines[i].trim() !== '' &&
-          !/^```/.test(lines[i]) &&
-          !/^#{1,6}\s/.test(lines[i]) &&
-          !/^&gt;/.test(lines[i]) &&
-          !/^\s*[-*+]\s+/.test(lines[i]) &&
-          !/^\s*\d+\.\s+/.test(lines[i])
-        ) { para.push(lines[i]); i++; }
+        var para = [line]; i++;
+        while (i < lines.length && lines[i].trim() !== '' && !/^```/.test(lines[i]) && !/^#{1,6}\s/.test(lines[i]) && !/^&gt;/.test(lines[i]) && !/^\s*[-*+]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i])) { para.push(lines[i]); i++; }
         out.push('<p>' + inline(para.join('<br>')) + '</p>');
       }
       flushList(); flushQuote();
@@ -661,20 +637,30 @@
      API
   ============================================================ */
   var Api = {
-    withTimeout: function (promise, ms) {
-      var controller = new AbortController();
-      var timer = setTimeout(function () { controller.abort(); }, ms);
-      return { controller: controller, done: promise(controller.signal).finally(function () { clearTimeout(timer); }) };
-    },
     getStatus: function (businessId) {
       var url = CONFIG.apiBase + CONFIG.statusEndpoint + '?business_id=' + encodeURIComponent(businessId);
       return fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); });
     },
-    sendMessage: function (businessId, question, signal) {
+
+    /** Restore active conversation history — does NOT count usage. */
+    getHistory: function (businessId, visitorToken) {
+      var url = CONFIG.apiBase + CONFIG.historyEndpoint +
+        '?business_id=' + encodeURIComponent(businessId) +
+        '&visitor_token=' + encodeURIComponent(visitorToken);
+      return fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .catch(function () { return { success: false, data: { messages: [] } }; });
+    },
+
+    sendMessage: function (businessId, message, visitorToken, signal) {
       return fetch(CONFIG.apiBase + CONFIG.chatEndpoint, {
-        method: 'POST',
+        method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ business_id: businessId, question: question }),
+        body:    JSON.stringify({
+          business_id:   businessId,
+          question:      message,
+          visitor_token: visitorToken,
+        }),
         signal: signal
       }).then(function (r) { return r.json(); });
     }
@@ -699,9 +685,7 @@
       dom.chatBody.scrollTo({ top: dom.chatBody.scrollHeight, behavior: 'smooth' });
     });
 
-    function scrollInstant() {
-      dom.chatBody.scrollTop = dom.chatBody.scrollHeight;
-    }
+    function scrollInstant() { dom.chatBody.scrollTop = dom.chatBody.scrollHeight; }
     function scrollSmoothIfNear() {
       if (nearBottom) dom.chatBody.scrollTo({ top: dom.chatBody.scrollHeight, behavior: 'smooth' });
     }
@@ -726,11 +710,9 @@
       time.className = 'msg-time';
       time.textContent = Utils.formatTime(new Date());
       col.appendChild(time);
-
       row.insertAdjacentHTML('afterbegin', avatarHtml(role));
       row.appendChild(col);
       dom.chatBody.appendChild(row);
-
       if (opts.stream && !Utils.prefersReducedMotion()) {
         streamInto(bubble, text);
       } else {
@@ -741,10 +723,7 @@
     }
 
     function streamInto(bubbleEl, fullText) {
-      var total = fullText.length;
-      var shown = 0;
-      var start = null;
-
+      var total = fullText.length, shown = 0, start = null;
       function step(ts) {
         if (start === null) start = ts;
         var elapsed = ts - start;
@@ -754,19 +733,19 @@
           bubbleEl.innerHTML = Markdown.render(fullText.slice(0, shown)) + '<span class="stream-cursor">\u258c</span>';
           scrollInstant();
         }
-        if (shown < total) {
-          requestAnimationFrame(step);
-        } else {
-          bubbleEl.innerHTML = Markdown.render(fullText);
-          scrollSmoothIfNear();
-        }
+        if (shown < total) { requestAnimationFrame(step); }
+        else { bubbleEl.innerHTML = Markdown.render(fullText); scrollSmoothIfNear(); }
       }
       requestAnimationFrame(step);
     }
 
     var typingRow = null;
+    var _loadingInterval = null;
+    var _loadingIdx = 0;
+
     function showTyping() {
       if (typingRow) return;
+      _loadingIdx = 0;
       typingRow = document.createElement('div');
       typingRow.className = 'msg-row bot';
       typingRow.innerHTML =
@@ -774,33 +753,39 @@
         '<div class="bubble-col"><div class="bubble typing-bubble"><span></span><span></span><span></span></div></div>';
       dom.chatBody.appendChild(typingRow);
       scrollSmoothIfNear();
+
+      // Rotating loading text in the composer hint
+      dom.composerHint.textContent = CONFIG.loadingMessages[0];
+      _loadingInterval = setInterval(function () {
+        _loadingIdx = (_loadingIdx + 1) % CONFIG.loadingMessages.length;
+        dom.composerHint.textContent = CONFIG.loadingMessages[_loadingIdx];
+      }, CONFIG.loadingRotateMs);
     }
+
     function hideTyping() {
       if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
       typingRow = null;
+      if (_loadingInterval) { clearInterval(_loadingInterval); _loadingInterval = null; }
     }
 
-    function clearMessages() {
-      dom.chatBody.innerHTML = '';
-    }
+    function clearMessages() { dom.chatBody.innerHTML = ''; }
 
     function setStatus(state, label) {
       dom.statusDot.classList.remove('is-active', 'is-away');
       if (state === 'active') dom.statusDot.classList.add('is-active');
-      if (state === 'away') dom.statusDot.classList.add('is-away');
+      if (state === 'away')   dom.statusDot.classList.add('is-away');
       dom.statusText.textContent = label;
     }
 
-    function setBusinessName(name) {
-      dom.businessName.textContent = name;
-    }
+    function setBusinessName(name) { dom.businessName.textContent = name; }
 
     function setWaiting(isWaiting) {
       dom.sendBtn.disabled = isWaiting || dom.composerInput.value.trim() === '';
       dom.sendBtn.classList.toggle('is-loading', isWaiting);
       dom.composerInput.disabled = false;
-      dom.composerHint.classList.toggle('is-thinking', isWaiting);
-      dom.composerHint.textContent = isWaiting ? 'Thinking\u2026' : 'Press Enter to send \u00b7 Shift+Enter for a new line';
+      if (!isWaiting) {
+        dom.composerHint.textContent = 'Press Enter to send \u00b7 Shift+Enter for a new line';
+      }
     }
 
     function showSetupNotice() {
@@ -808,6 +793,18 @@
       dom.chatBody.hidden = true;
       dom.composerFooter.hidden = true;
       dom.scrollFab.hidden = true;
+    }
+
+    /** Lock the chat input with a banner message (plan limit). */
+    function showLimitBanner(msg) {
+      var banner = document.createElement('div');
+      banner.style.cssText = 'margin:12px 16px;padding:12px 14px;background:#fff3cd;border:1px solid #ffc107;border-radius:10px;font-size:13px;color:#7a4e10;text-align:center;';
+      banner.textContent = msg || 'Monthly limit reached. Please contact the business directly.';
+      dom.chatBody.appendChild(banner);
+      scrollSmoothIfNear();
+      dom.composerInput.disabled = true;
+      dom.sendBtn.disabled = true;
+      dom.composerHint.textContent = 'Chat limit reached for this month.';
     }
 
     return {
@@ -818,7 +815,8 @@
       setStatus: setStatus,
       setBusinessName: setBusinessName,
       setWaiting: setWaiting,
-      showSetupNotice: showSetupNotice
+      showSetupNotice: showSetupNotice,
+      showLimitBanner: showLimitBanner,
     };
   })();
 
@@ -833,14 +831,13 @@
     if (!code) return;
     var text = code.textContent;
     var restore = btn.textContent;
-    var doneLabel = 'Copied!';
     var write = navigator.clipboard && navigator.clipboard.writeText
       ? navigator.clipboard.writeText(text)
       : Promise.reject();
     write.then(function () {
-      btn.textContent = doneLabel;
+      btn.textContent = 'Copied!';
       setTimeout(function () { btn.textContent = restore; }, 1400);
-    }).catch(function () { /* clipboard unavailable — silently ignore */ });
+    }).catch(function () {});
   });
 
   /* ============================================================
@@ -884,7 +881,7 @@
     span.className = 'ripple';
     span.style.width = span.style.height = size + 'px';
     span.style.left = x + 'px';
-    span.style.top = y + 'px';
+    span.style.top  = y + 'px';
     btn.appendChild(span);
     span.addEventListener('animationend', function () { span.remove(); });
   }
@@ -896,10 +893,7 @@
   });
 
   dom.composerInput.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      dom.composerForm.requestSubmit();
-    }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); dom.composerForm.requestSubmit(); }
   });
 
   dom.sendBtn.addEventListener('click', function (e) {
@@ -914,15 +908,54 @@
   dom.resetBtn.addEventListener('click', function () {
     App.restartConversation();
   });
+  function speakAIResponse(text) {
+  if (!('speechSynthesis' in window)) return;
 
+  window.speechSynthesis.cancel();
+
+  var cleanText = String(text)
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/[*_#>`]/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!cleanText) return;
+
+  var voices = window.speechSynthesis.getVoices();
+
+  var preferredVoice =
+    voices.find(v => /Microsoft Heera/i.test(v.name)) ||
+    voices.find(v => /Heera/i.test(v.name)) ||
+    voices.find(v => /^en[-_]/i.test(v.lang)) ||
+    voices[0];
+
+  var utterance = new SpeechSynthesisUtterance(cleanText);
+
+  if (preferredVoice) {
+    utterance.voice = preferredVoice;
+    utterance.lang = preferredVoice.lang;
+  }
+
+  // Natural medium-slow speaking speed
+  utterance.rate = 0.88;
+
+  // Keep the original voice pitch
+  utterance.pitch = 1.0;
+
+  utterance.volume = 1.0;
+
+  window.speechSynthesis.speak(utterance);
+}
   /* ============================================================
      APP
   ============================================================ */
   var App = (function () {
-    var businessId = '';
-    var agentName = 'AI Assistant';
-    var waiting = false;
-    var streamGeneration = 0;
+    var businessId   = '';
+    var agentName    = 'AI Assistant';
+    var waiting      = false;
+    var streamGen    = 0;
+    var limitReached = false;
 
     function resolveBusinessName(payload) {
       var d = (payload && payload.data) || {};
@@ -937,21 +970,60 @@
         ('Hi! I\u2019m ' + name + '. Ask me anything about our products, pricing, or support \u2014 I\u2019m happy to help.');
     }
 
+    function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    function greet(text) {
+      setTimeout(function () { Ui.addMessage('bot', text, { stream: true }); }, 320);
+    }
+
+    function isWaiting() { return waiting; }
+
+    function setWaiting(v) { waiting = v; Ui.setWaiting(v); }
+
+    /* ----------------------------------------------------------
+       On load: restore the active conversation from the backend
+       if the visitor has a valid sessionStorage token.
+       This handles page refresh without creating new conversations.
+    ---------------------------------------------------------- */
+    function restoreHistory(welcomeText) {
+      var token = VisitorToken.get();
+      if (!token || !businessId) {
+        greet(welcomeText);
+        return;
+      }
+
+      Api.getHistory(businessId, token).then(function (payload) {
+        if (payload && payload.success && payload.data && payload.data.messages && payload.data.messages.length > 0) {
+          // Restore existing conversation messages without any streaming
+          var messages = payload.data.messages;
+          messages.forEach(function (msg) {
+            var role = msg.role === 'assistant' ? 'bot' : 'user';
+            Ui.addMessage(role, msg.content || '', { stream: false });
+          });
+        } else {
+          // No active conversation — show the greeting
+          greet(welcomeText);
+        }
+      }).catch(function () {
+        greet(welcomeText);
+      });
+    }
+
     function init() {
       var params = new URLSearchParams(window.location.search);
       businessId = (params.get('id') || '').trim();
 
-      if (!businessId) {
-        Ui.showSetupNotice();
-        return;
-      }
+      if (!businessId) { Ui.showSetupNotice(); return; }
 
       dom.sendBtn.disabled = true;
+
+      // Ensure visitor has a token before making any requests
+      VisitorToken.ensure();
 
       Api.getStatus(businessId).then(function (payload) {
         var d = (payload && payload.data) || {};
         agentName = d.employee_name || 'AI Assistant';
-        var name = resolveBusinessName(payload) || 'Customer Care';
+        var name  = resolveBusinessName(payload) || 'Customer Care';
         Ui.setBusinessName(name);
 
         if (payload && payload.success === false) {
@@ -964,34 +1036,25 @@
           Ui.setStatus(null, agentName);
         }
 
-        greet(resolveWelcome(payload, agentName));
+        restoreHistory(resolveWelcome(payload, agentName));
       }).catch(function () {
         Ui.setBusinessName('Customer Care');
         Ui.setStatus(null, 'AI Assistant');
-        greet(resolveWelcome(null, 'your AI assistant'));
+        restoreHistory(resolveWelcome(null, 'your AI assistant'));
       });
 
       dom.composerInput.disabled = false;
     }
 
-    function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-
-    function greet(text) {
-      setTimeout(function () {
-        Ui.addMessage('bot', text, { stream: true });
-      }, 320);
-    }
-
-    function isWaiting() { return waiting; }
-
-    function setWaiting(v) {
-      waiting = v;
-      Ui.setWaiting(v);
-    }
-
+    /* ----------------------------------------------------------
+       Send a message — the BACKEND decides all conversation logic.
+       The frontend only sends the message + visitor_token.
+    ---------------------------------------------------------- */
     function handleSend() {
       var text = dom.composerInput.value.trim();
-      if (!text || waiting || !businessId) return;
+      if (!text || waiting || !businessId || limitReached) return;
+
+      var visitorToken = VisitorToken.ensure();
 
       Ui.addMessage('user', text);
       dom.composerInput.value = '';
@@ -1000,48 +1063,86 @@
       setWaiting(true);
       Ui.showTyping();
 
-      var myGeneration = streamGeneration;
+      var myGen = streamGen;
       var controller = new AbortController();
       var timer = setTimeout(function () { controller.abort(); }, CONFIG.requestTimeoutMs);
 
-      Api.sendMessage(businessId, text, controller.signal)
+      Api.sendMessage(businessId, text, visitorToken, controller.signal)
         .then(function (payload) {
           clearTimeout(timer);
-          if (myGeneration !== streamGeneration) return; // conversation was reset meanwhile
+          if (myGen !== streamGen) return;
           Ui.hideTyping();
-          if (payload && payload.success) {
-            Ui.addMessage('bot', payload.data && payload.data.answer ? payload.data.answer : '\u2014', { stream: true });
+
+          if (!payload) {
+            Ui.addMessage('bot', 'Sorry, I could not generate a response right now. Please try again.', { stream: true });
+            return;
+          }
+
+          // Handle plan limit
+          if (payload.data && payload.data.limit_reached) {
+            limitReached = true;
+            Ui.showLimitBanner(payload.message);
+            return;
+          }
+
+          // Handle rate limit
+          if (payload.data && payload.data.blocked) {
+            Ui.addMessage('bot', payload.message || 'You have sent many messages in a short time. Please wait a moment and try again.', { stream: true });
+            return;
+          }
+
+          if (payload.success) {
+            var answer = (payload.data && payload.data.answer) ? payload.data.answer : '\u2014';
+
+            // Backend may return/update the visitor_token — store it
+            if (payload.data && payload.data.visitor_token) {
+              VisitorToken.set(payload.data.visitor_token);
+            }
+            speakAIResponse(answer);
+
+            Ui.addMessage('bot', answer, { stream: true });
+            
           } else {
-            Ui.addMessage('bot', (payload && payload.message) || 'I couldn\u2019t find an answer to that just now. Could you try rephrasing?', { stream: true });
+            // Generic error from the backend
+            var errMsg = payload.message || 'Sorry, I could not generate a response right now. Please try again.';
+            Ui.addMessage('bot', errMsg, { stream: true });
           }
         })
         .catch(function (err) {
           clearTimeout(timer);
-          if (myGeneration !== streamGeneration) return;
+          if (myGen !== streamGen) return;
           Ui.hideTyping();
-          var msg = (err && err.name === 'AbortError')
-            ? 'That took longer than expected. Please try again in a moment.'
-            : 'Sorry, the customer care service is unavailable right now.';
+
+          var msg;
+          if (err && err.name === 'AbortError') {
+            msg = 'That took longer than expected. Please try again in a moment.';
+          } else {
+            msg = 'Sorry, I could not generate a response right now. Please try again.';
+          }
           Ui.addMessage('bot', msg, { stream: true });
         })
         .finally(function () {
-          if (myGeneration === streamGeneration) setWaiting(false);
+          if (myGen === streamGen) setWaiting(false);
         });
     }
 
     function restartConversation() {
-      streamGeneration++;
+      streamGen++;
+      limitReached = false;
       Ui.hideTyping();
       setWaiting(false);
       Ui.clearMessages();
+      // Clearing sessionStorage token forces a new conversation on next message
+      sessionStorage.removeItem('cc_visitor_token');
+      VisitorToken.ensure();
       greet(resolveWelcome(null, agentName));
     }
 
     return {
-      init: init,
-      isWaiting: isWaiting,
-      handleSend: handleSend,
-      restartConversation: restartConversation
+      init:                init,
+      isWaiting:           isWaiting,
+      handleSend:          handleSend,
+      restartConversation: restartConversation,
     };
   })();
 

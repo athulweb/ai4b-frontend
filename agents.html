@@ -290,6 +290,120 @@
       transition-duration:.001ms !important;
     }
   }
+
+  /* Modal Overlay */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(23, 34, 54, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .modal-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 440px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(23,34,54,0.15);
+    transform: translateY(10px);
+    transition: transform 0.2s ease;
+  }
+  .modal-overlay.is-open .modal-card {
+    transform: translateY(0);
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .modal-desc {
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    margin: 0 0 20px;
+    line-height: 1.4;
+  }
+  .plan-option {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .plan-option:hover {
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+  .plan-option.is-selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .plan-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+  .plan-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  .plan-limit {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+  .plan-cost {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--accent);
+  }
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .modal-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-align: center;
+    transition: background 0.15s ease;
+  }
+  .modal-btn.btn-cancel {
+    background: var(--surface-muted);
+    color: var(--ink-muted);
+  }
+  .modal-btn.btn-cancel:hover {
+    background: #DFE3E8;
+  }
+  .modal-btn.btn-confirm {
+    background: var(--accent);
+    color: #fff;
+  }
+  .modal-btn.btn-confirm:hover {
+    background: #0B6656;
+  }
 </style>
 </head>
 <body>
@@ -316,6 +430,19 @@
     <div id="roster"></div>
   </div>
 
+  <!-- Plan Selection Modal -->
+  <div id="planModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modalTitle">Select a Plan</h3>
+      <p class="modal-desc">Choose a usage tier for this agent. Coins will be deducted upon confirmation.</p>
+      <div id="modalPlansContainer"></div>
+      <div class="modal-actions">
+        <button class="modal-btn btn-cancel" onclick="closePlanModal()">Cancel</button>
+        <button class="modal-btn btn-confirm" id="confirmPlanBtn" disabled>Confirm Hire</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_BASE = 'http://localhost:5000';
     
@@ -324,7 +451,6 @@ if (!token) {
     window.location.href = "login.html";
 }
 
-    // Add new employees here later — each card is generated from this list.
     const EMPLOYEES = [
       {
         id: 'customer-care',
@@ -333,7 +459,11 @@ if (!token) {
         initials: 'CC',
         description: 'Answers customer questions, triages support tickets, and keeps response times fast around the clock.',
         available: true,
-        cost: 500
+        plans: {
+            "starter":  {"name": "Starter",  "limit": 300,  "cost": 500},
+            "growth":   {"name": "Growth",   "limit": 1500, "cost": 1000},
+            "business": {"name": "Business", "limit": 5000, "cost": 1500}
+        }
       },
       {
         id: 'sales',
@@ -342,7 +472,11 @@ if (!token) {
         initials: 'AS',
         description: 'Qualifies inbound leads, presents your offerings, and drives conversions.',
         available: true,
-        cost: 700
+        plans: {
+            "starter":  {"name": "Starter",  "limit": 300,  "cost": 700},
+            "growth":   {"name": "Growth",   "limit": 1500, "cost": 1200},
+            "business": {"name": "Business", "limit": 5000, "cost": 1800}
+        }
       },
       {
         id: 'scheduler',
@@ -425,17 +559,18 @@ if (!token) {
       return !!payload.data.active;
     }
 
-    async function setStatus(empId, active) {
+    async function setStatus(empId, active, planKey) {
       const action = active ? 'hire' : 'fire';
+      const body = { employee_id: empId };
+      if (active && planKey) body.plan_key = planKey;
+      
       const res = await fetch(`${API_BASE}/api/employees/${action}`, {
         method: 'POST',
         headers: { 
           "Authorization": `Bearer ${token}`,
           'Content-Type': 'application/json' 
         },
-        body: JSON.stringify({
-          employee_id: empId
-        })
+        body: JSON.stringify(body)
       });
       let payload;
       try { payload = await res.json(); } catch (e) { throw new Error('Network error'); }
@@ -463,13 +598,17 @@ if (!token) {
     function buildActiveCard(emp, business) {
       const card = document.createElement('div');
       card.className = 'badge-card';
+      
+      const hasPlans = !!emp.plans;
+      const minCost = hasPlans ? emp.plans.starter.cost : emp.cost;
+      
       card.innerHTML = `
         <span class="hole hole-left" aria-hidden="true"></span>
         <span class="hole hole-right" aria-hidden="true"></span>
         <div class="tear-line" aria-hidden="true"></div>
         <div class="badge-top">
           <span class="badge-ribbon">${emp.role}</span>
-          <span class="badge-soon" style="color:var(--accent);">Cost: ${emp.cost} Coins</span>
+          <span class="badge-soon" style="color:var(--accent);">Starts at ${minCost} Coins</span>
         </div>
         <div class="badge-avatar">${emp.initials}</div>
         <h3 class="badge-name">${emp.name}</h3>
@@ -513,27 +652,51 @@ if (!token) {
         const currentlyActive = statusRow.dataset.state === 'active';
         const nextActive = !currentlyActive;
         
-        if (!currentlyActive && currentCoinBalance < emp.cost) {
-          alert(`Insufficient coins. You need ${emp.cost} coins to hire ${emp.name}, but you only have ${currentCoinBalance} coins. Please request more.`);
-          return;
-        }
-
         if (currentlyActive) {
           const confirmed = window.confirm(`Fire ${emp.name}? This turns the feature off for ${business.name}. You will not be refunded the hire cost.`);
           if (!confirmed) return;
+          
+          actionBtn.disabled = true;
+          actionBtn.textContent = 'Firing…';
+          try {
+            await setStatus(emp.id, nextActive, null);
+            paint(nextActive);
+            await fetchCoins(); // Refresh balance
+          } catch (err) {
+            paintError(err.message);
+          }
         } else {
-          const confirmed = window.confirm(`Hire ${emp.name} for ${emp.cost} coins? This will be deducted from your balance.`);
-          if (!confirmed) return;
-        }
-        
-        actionBtn.disabled = true;
-        actionBtn.textContent = nextActive ? 'Hiring…' : 'Firing…';
-        try {
-          await setStatus(emp.id, nextActive);
-          paint(nextActive);
-          await fetchCoins(); // Refresh balance
-        } catch (err) {
-          paintError(err.message);
+          // Check if we have plans defined
+          if (hasPlans) {
+            openPlanModal(emp, async (chosenPlanKey) => {
+              actionBtn.disabled = true;
+              actionBtn.textContent = 'Hiring…';
+              try {
+                await setStatus(emp.id, nextActive, chosenPlanKey);
+                paint(nextActive);
+                await fetchCoins(); // Refresh balance
+              } catch (err) {
+                paintError(err.message);
+              }
+            });
+          } else {
+            if (currentCoinBalance < emp.cost) {
+              alert(`Insufficient coins. You need ${emp.cost} coins, but you only have ${currentCoinBalance} coins.`);
+              return;
+            }
+            const confirmed = window.confirm(`Hire ${emp.name} for ${emp.cost} coins? This will be deducted from your balance.`);
+            if (!confirmed) return;
+
+            actionBtn.disabled = true;
+            actionBtn.textContent = 'Hiring…';
+            try {
+              await setStatus(emp.id, nextActive, null);
+              paint(nextActive);
+              await fetchCoins(); // Refresh balance
+            } catch (err) {
+              paintError(err.message);
+            }
+          }
         }
       });
 
@@ -567,6 +730,66 @@ if (!token) {
         roster.appendChild(card);
       });
     }
+
+    let selectedPlanKey = null;
+
+    function openPlanModal(emp, onConfirm) {
+      const modal = document.getElementById('planModal');
+      const title = document.getElementById('modalTitle');
+      const container = document.getElementById('modalPlansContainer');
+      const confirmBtn = document.getElementById('confirmPlanBtn');
+      
+      title.textContent = `Select Plan for ${emp.name}`;
+      container.innerHTML = '';
+      selectedPlanKey = null;
+      confirmBtn.disabled = true;
+
+      Object.entries(emp.plans).forEach(([key, plan]) => {
+        const option = document.createElement('div');
+        option.className = 'plan-option';
+        const isAffordable = currentCoinBalance >= plan.cost;
+        
+        option.innerHTML = `
+          <div class="plan-info">
+            <span class="plan-name">${plan.name}</span>
+            <span class="plan-limit">${plan.limit} conversations / month</span>
+          </div>
+          <span class="plan-cost" style="${!isAffordable ? 'color: var(--danger);' : ''}">${plan.cost} Coins</span>
+        `;
+        
+        if (!isAffordable) {
+          option.style.opacity = '0.5';
+          option.style.cursor = 'not-allowed';
+        } else {
+          option.addEventListener('click', () => {
+            document.querySelectorAll('.plan-option').forEach(el => el.classList.remove('is-selected'));
+            option.classList.add('is-selected');
+            selectedPlanKey = key;
+            confirmBtn.disabled = false;
+          });
+        }
+        
+        container.appendChild(option);
+      });
+
+      // Show modal
+      modal.classList.add('is-open');
+
+      // Clear previous event listener
+      const newConfirmBtn = confirmBtn.cloneNode(true);
+      confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+      
+      newConfirmBtn.addEventListener('click', () => {
+        if (selectedPlanKey) {
+          modal.classList.remove('is-open');
+          onConfirm(selectedPlanKey);
+        }
+      });
+    }
+
+    window.closePlanModal = function() {
+      document.getElementById('planModal').classList.remove('is-open');
+    };
 
     function showAccountError() {
       document.getElementById('app').innerHTML = `
