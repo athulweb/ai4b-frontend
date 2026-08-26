@@ -965,13 +965,13 @@ function getCurrentUser(){
 function buildCustomerCareUrl(userId){
 
     const baseUrl =
-        window.location.origin +
-        window.location.pathname
+        window.location.origin 
+        /*window.location.pathname
             .split("/")
             .slice(0, -1)
-            .join("/");
+            .join("/");*/
 
-    return `${baseUrl}/chat?id=${encodeURIComponent(userId)}`;
+    return `${baseUrl}/chat.html?id=${encodeURIComponent(userId)}`;
 }
 
 function initializeCustomerCareSharing(){

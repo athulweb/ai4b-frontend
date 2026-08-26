@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Leads · ZONTAD</title>
+<meta name="color-scheme" content="light" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* =====================================================================
+   1. RESET & BASE
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--champagne-50);
+  color: var(--ink-900);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+ul, ol { list-style: none; margin: 0; padding: 0; }
+h1, h2, h3, h4, p { margin: 0; }
+button { font-family: inherit; cursor: pointer; }
+input, select, textarea { font-family: inherit; }
+a { color: inherit; }
+img, svg { display: block; max-width: 100%; }
+::selection { background: var(--gold-200); color: var(--ink-900); }
+
+/* =====================================================================
+   2. DESIGN TOKENS (ZONTAD design system — exact palette, do not alter)
+   ===================================================================== */
+:root {
+  --white:        #ffffff;
+  --champagne-50:  #fdfbf6;
+  --champagne-100: #f8f2e4;
+  --champagne-200: #f0e6cd;
+
+  --onyx-900:  #121212;
+  --onyx-800:  #3b3b3b;
+  --onyx-700:  #2a2a2a;
+  --onyx-600:  #514f4d;
+
+  --gold-100: #f4e6bb;
+  --gold-200: #eed89a;
+  --gold-300: #e2c274;
+  --gold-400: #d1ab55;
+  --gold-500: #c19c46;
+  --gold-600: #a9843a;
+  --gold-700: #8a6b2c;
+
+  --ink-900: #1f1a10;
+  --ink-700: #3a331f;
+  --ink-500: #6f6450;
+  --ink-300: #a89c81;
+
+  --border-soft:   rgba(193, 156, 70, 0.20);
+  --border-strong: rgba(193, 156, 70, 0.42);
+
+  --success:    #4c7a5b;
+  --success-bg: #e9f2ea;
+  --warning:    #ab7f2c;
+  --warning-bg: #faf1dd;
+  --danger:     #a3453b;
+  --danger-bg:  #f8eae7;
+
+  --shadow-sm: 0 2px 10px rgba(90, 68, 20, 0.07);
+  --shadow-md: 0 10px 30px rgba(90, 68, 20, 0.10);
+  --shadow-lg: 0 24px 60px rgba(60, 45, 15, 0.16);
+  --shadow-gold-glow:
+    0 0 0 1px var(--border-soft),
+    0 12px 34px rgba(180, 140, 50, 0.16);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --font-display: 'Fraunces', 'Times New Roman', serif;
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --gold-gradient:
+    linear-gradient(
+      115deg,
+      var(--gold-700) 0%,
+      var(--gold-300) 45%,
+      var(--gold-500) 75%,
+      var(--gold-700) 100%
+    );
+
+  --gold-gradient-soft:
+    linear-gradient(120deg, var(--gold-200), var(--gold-400));
+
+  --sidebar-w: 272px;
+
+  /* -- derived tokens (spacing / motion / type scale), same family -- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 40px;
+  --space-9: 56px;
+
+  --fs-xs: 12.5px; --fs-sm: 13.5px; --fs-base: 15px; --fs-md: 16px;
+  --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 28px; --fs-3xl: 34px;
+
+  --ease: cubic-bezier(.4,0,.2,1);
+  --t-fast: 140ms;
+  --t-med: 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+/* =====================================================================
+   3. UTILITIES
+   ===================================================================== */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.eyebrow {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+}
+
+/* =====================================================================
+   4. APP SHELL / LAYOUT
+   ===================================================================== */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  background: var(--champagne-50);
+  overflow: hidden;
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 18, 18, 0.42);
+  z-index: 40;
+  opacity: 0;
+  transition: opacity var(--t-med) var(--ease);
+}
+.sidebar-overlay.visible { display: block; opacity: 1; }
+
+/* ---- Sidebar ---- */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--onyx-900);
+  color: var(--champagne-100);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6) var(--space-5);
+  gap: var(--space-7);
+  position: relative;
+  z-index: 50;
+}
+
+.sidebar-brand { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-2); }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--gold-gradient);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 17px;
+  color: var(--onyx-900);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-name {
+  font-family: var(--font-display); font-weight: 600; font-size: 18px;
+  letter-spacing: 0.02em; color: var(--white);
+}
+.brand-tagline { font-size: 11px; color: var(--ink-300); letter-spacing: 0.04em; }
+
+.sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: var(--space-6); overflow-y: auto; }
+.nav-section-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(248, 242, 228, 0.38); padding: 0 var(--space-2); margin-bottom: var(--space-2);
+}
+.nav-list { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  width: 100%; text-align: left; padding: 10px var(--space-3);
+  background: transparent; border: none; border-radius: var(--radius-sm);
+  color: rgba(248, 242, 228, 0.62); font-size: var(--fs-sm); font-weight: 600;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
+.nav-item:hover:not([data-disabled="true"]) { background: rgba(248, 242, 228, 0.06); color: var(--champagne-100); }
+.nav-item.active {
+  background: linear-gradient(120deg, rgba(226,194,116,0.16), rgba(193,156,70,0.10));
+  color: var(--white);
+  box-shadow: inset 0 0 0 1px rgba(226,194,116,0.28);
+}
+.nav-item[data-disabled="true"] { cursor: default; opacity: 0.46; }
+.nav-item .soon-pill {
+  margin-left: auto; font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--ink-300);
+  border: 1px solid rgba(248,242,228,0.18); border-radius: var(--radius-pill);
+  padding: 2px 6px;
+}
+
+.sidebar-footer { display: flex; flex-direction: column; gap: var(--space-4); }
+.business-card {
+  background: rgba(248, 242, 228, 0.05);
+  border: 1px solid rgba(248, 242, 228, 0.10);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.business-card-name { font-family: var(--font-display); font-size: var(--fs-md); font-weight: 600; color: var(--white); line-height: 1.25; }
+.business-card-owner { font-size: 11.5px; color: var(--ink-300); }
+.plan-chip { display: flex; flex-direction: column; gap: 6px; }
+.plan-chip-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: rgba(248,242,228,0.7); }
+.plan-chip-name {
+  font-weight: 700; color: var(--gold-200); letter-spacing: 0.02em;
+}
+.plan-bar-track { height: 4px; border-radius: var(--radius-pill); background: rgba(248,242,228,0.12); overflow: hidden; }
+.plan-bar-fill { height: 100%; background: var(--gold-gradient-soft); border-radius: var(--radius-pill); }
+
+.logout-btn {
+  display: flex; align-items: center; gap: var(--space-2);
+  background: transparent; border: 1px solid rgba(248,242,228,0.14);
+  color: rgba(248,242,228,0.72); border-radius: var(--radius-sm);
+  padding: 9px var(--space-3); font-size: var(--fs-sm); font-weight: 600;
+  transition: all var(--t-fast) var(--ease);
+}
+.logout-btn:hover { background: rgba(248,242,228,0.06); color: var(--white); border-color: rgba(248,242,228,0.24); }
+.logout-btn svg { width: 16px; height: 16px; }
+
+.sidebar-skeleton-line {
+  height: 10px; border-radius: 5px; background: rgba(248,242,228,0.10);
+  overflow: hidden; position: relative;
+}
+
+/* ---- Main column ---- */
+.main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
+
+.topbar {
+  display: none;
+  align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--white);
+  border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0;
+}
+.topbar-title { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-lg); color: var(--ink-900); flex: 1; }
+
+.main-content { flex: 1; overflow-y: auto; }
+.content-inner { max-width: 1120px; margin: 0 auto; padding: var(--space-7) var(--space-7) var(--space-9); }
+
+/* =====================================================================
+   5. BUTTONS & CONTROLS
+   ===================================================================== */
+.icon-btn {
+  width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm); background: var(--white); border: 1px solid var(--border-soft);
+  color: var(--ink-700); transition: all var(--t-fast) var(--ease); flex-shrink: 0;
+}
+.icon-btn svg { width: 18px; height: 18px; }
+.icon-btn:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); color: var(--ink-900); }
+.icon-btn:disabled { opacity: 0.55; cursor: default; }
+.icon-btn.spinning svg { animation: spin 0.85s linear infinite; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  border-radius: var(--radius-sm); font-weight: 700; font-size: var(--fs-sm);
+  padding: 10px var(--space-5); border: 1px solid transparent; transition: all var(--t-fast) var(--ease);
+  white-space: nowrap;
+}
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: var(--gold-gradient); color: var(--onyx-900); box-shadow: var(--shadow-sm); }
+.btn-primary:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.6; transform: none; box-shadow: none; cursor: default; }
+.btn-secondary { background: var(--white); color: var(--ink-900); border-color: var(--border-soft); }
+.btn-secondary:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+.btn-ghost { background: transparent; color: var(--ink-500); }
+.btn-ghost:hover { color: var(--ink-900); background: var(--champagne-100); }
+
+.refresh-cluster { display: flex; align-items: center; gap: var(--space-3); }
+.updated-label { font-size: var(--fs-xs); color: var(--ink-500); white-space: nowrap; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =====================================================================
+   6. PAGE HEADER
+   ===================================================================== */
+.page-header {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6);
+  margin-bottom: var(--space-7); flex-wrap: wrap;
+}
+.page-header h1 {
+  font-family: var(--font-display); font-weight: 600; font-size: var(--fs-3xl);
+  color: var(--ink-900); margin-top: 6px; letter-spacing: -0.01em;
+}
+.page-header-sub { font-size: var(--fs-base); color: var(--ink-500); margin-top: var(--space-2); max-width: 56ch; }
+.page-header-sub strong { color: var(--ink-700); font-weight: 700; }
+
+/* =====================================================================
+   7. STATS
+   ===================================================================== */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-4); margin-bottom: var(--space-6);
+}
+.stat-card {
+  background: var(--white); border: 1px solid var(--border-soft); border-radius: var(--radius-lg);
+  padding: var(--space-5); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: var(--space-3);
+}
+.stat-card-top { display: flex; align-items: center; justify-content: space-between; }
+.stat-icon {
+  width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  background: var(--champagne-100); color: var(--gold-700); flex-shrink: 0;
+}
+.stat-icon svg { width: 17px; height: 17px; }
+.stat-icon.danger { background: var(--danger-bg); color: var(--danger); }
+.stat-icon.success { background: var(--success-bg); color: var(--success); }
+.stat-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-500); }
+.stat-value { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; color: var(--ink-900); }
+
+/* =====================================================================
+   8. CONTROLS BAR
+   ===================================================================== */
+.controls-bar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
+  background: var(--champagne-50);
+  padding: var(--space-3) 0 var(--space-4);
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: var(--space-5);
+}
+.search-field {
+  position: relative; flex: 1 1 220px; min-width: 180px; max-width: 360px;
+}
+.search-field svg {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--ink-300); pointer-events: none;
+}
+.search-field input {
+  width: 100%; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-soft);
+  background: var(--white); padding: 0 var(--space-3) 0 36px; font-size: var(--fs-sm); color: var(--ink-900);
+  transition: border-color var(--t-fast) var(--ease);
+}
+.search-field input::placeholder { color: var(--ink-300); }
+.search-field input:focus { border-color: var(--gold-400); outline: none; box-shadow: 0 0 0 3px rgba(193,156,70,0.14); }
+
+.filter-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.filter-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
+  border: 1px solid var(--border-soft); background: var(--white); color: var(--ink-700);
+  font-size: var(--fs-xs); font-weight: 700; transition: all var(--t-fast) var(--ease);
+}
+.filter-pill .count { color: var(--ink-300); font-weight: 700; }
+.filter-pill[aria-pressed="true"] {
+  background: var(--onyx-900); color: var(--champagne-100); border-color: var(--onyx-900);
+}
+.filter-pill[aria-pressed="true"] .count { color: var(--gold-300); }
+.filter-pill:hover:not([aria-pressed="true"]) { border-color: var(--border-strong); }
+.filter-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+.filter-pill .dot.high { background: var(--danger); }
+.filter-pill .dot.medium { background: var(--warning); }
+.filter-pill .dot.low { background: var(--success); }
+
+.sort-field { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+.sort-field label { font-size: var(--fs-xs); color: var(--ink-500); font-weight: 700; }
+.sort-field select {
+  height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-soft);
+  background: var(--white); padding: 0 30px 0 var(--space-3); font-size: var(--fs-sm); color: var(--ink-900);
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236f6450' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+.sort-field select:focus { border-color: var(--gold-400); outline: none; }
+
+/* =====================================================================
+   9. LEADS LIST
+   ===================================================================== */
+.leads-list { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.lead-card {
+  display: block; width: 100%; text-align: left; background: var(--white);
+  border: 1px solid var(--border-soft); border-radius: var(--radius-md);
+  padding: var(--space-5); transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.lead-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.lead-card:active { transform: translateY(0); }
+
+.lead-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); flex-wrap: wrap; }
+.lead-card-time { font-size: var(--fs-xs); color: var(--ink-300); font-weight: 600; }
+
+.priority-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: var(--radius-pill); font-size: 11.5px; font-weight: 800;
+  letter-spacing: 0.03em; text-transform: uppercase;
+}
+.priority-badge .dot { width: 7px; height: 7px; border-radius: 50%; }
+.priority-badge.high { background: var(--danger-bg); color: var(--danger); }
+.priority-badge.high .dot { background: var(--danger); }
+.priority-badge.medium { background: var(--warning-bg); color: var(--warning); }
+.priority-badge.medium .dot { background: var(--warning); }
+.priority-badge.low { background: var(--success-bg); color: var(--success); }
+.priority-badge.low .dot { background: var(--success); }
+
+.lead-card-title {
+  font-family: var(--font-display); font-weight: 600; font-size: var(--fs-lg);
+  color: var(--ink-900); margin-bottom: 6px; line-height: 1.3;
+}
+.lead-card-message {
+  font-size: var(--fs-sm); color: var(--ink-500); line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.lead-card-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-3); }
+.info-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 700; color: var(--gold-700);
+  background: var(--champagne-100); border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill); padding: 4px 9px 4px 8px;
+}
+.info-chip svg { width: 12px; height: 12px; }
+
+.lead-card-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px dashed var(--border-soft);
+  gap: var(--space-3);
+}
+.conversation-tag {
+  display: flex; align-items: center; gap: 5px; min-width: 0;
+  font-size: 11.5px; color: var(--ink-300); font-weight: 600;
+}
+.conversation-tag svg { width: 12px; height: 12px; flex-shrink: 0; }
+.conversation-tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; font-variant-numeric: tabular-nums; }
+.conversation-tag.empty { color: var(--ink-300); opacity: 0.6; }
+.view-detail-affordance { font-size: var(--fs-xs); font-weight: 700; color: var(--gold-700); display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.view-detail-affordance svg { width: 13px; height: 13px; transition: transform var(--t-fast) var(--ease); }
+.lead-card:hover .view-detail-affordance svg { transform: translateX(3px); }
+
+/* =====================================================================
+   10. STATE CARDS (loading / empty / error / auth)
+   ===================================================================== */
+.state-card {
+  background: var(--white); border: 1px solid var(--border-soft); border-radius: var(--radius-lg);
+  padding: var(--space-9) var(--space-6); text-align: center; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-4);
+  max-width: 460px; margin: var(--space-8) auto;
+}
+.state-icon {
+  width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  background: var(--champagne-100); color: var(--gold-600);
+}
+.state-icon svg { width: 26px; height: 26px; }
+.state-icon.danger { background: var(--danger-bg); color: var(--danger); }
+.state-icon.warning { background: var(--warning-bg); color: var(--warning); }
+.state-card h2 { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; color: var(--ink-900); }
+.state-card p { font-size: var(--fs-sm); color: var(--ink-500); line-height: 1.6; max-width: 38ch; }
+.state-actions { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); flex-wrap: wrap; justify-content: center; }
+.state-card-shell { min-height: 60vh; display: flex; align-items: center; justify-content: center; }
+
+/* empty state inside ready view (matching leads, zero results) */
+.mini-empty {
+  text-align: center; padding: var(--space-8) var(--space-5); color: var(--ink-500);
+  background: var(--white); border: 1px dashed var(--border-strong); border-radius: var(--radius-md);
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
+}
+.mini-empty svg { width: 30px; height: 30px; color: var(--ink-300); }
+.mini-empty p { font-size: var(--fs-sm); }
+
+/* =====================================================================
+   11. SKELETONS
+   ===================================================================== */
+.skel { position: relative; overflow: hidden; background: var(--champagne-200); border-radius: 6px; }
+.skel::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skel-title { height: 30px; width: 220px; border-radius: 8px; margin-bottom: 10px; }
+.skel-sub { height: 14px; width: 320px; border-radius: 6px; }
+.skel-stat { height: 96px; border-radius: var(--radius-lg); }
+.skel-card { height: 148px; border-radius: var(--radius-md); }
+.skel-line-sidebar { height: 10px; border-radius: 5px; background: rgba(248,242,228,0.10); }
+.skel-line-sidebar::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent); }
+
+/* =====================================================================
+   12. DETAIL DRAWER
+   ===================================================================== */
+.drawer-overlay {
+  position: fixed; inset: 0; background: rgba(18,18,18,0.44); z-index: 90;
+  opacity: 0; pointer-events: none; transition: opacity var(--t-med) var(--ease);
+}
+.drawer-overlay.visible { opacity: 1; pointer-events: auto; }
+
+.lead-drawer {
+  position: fixed; top: 0; right: 0; height: 100%; width: min(460px, 100%);
+  background: var(--champagne-50); z-index: 91; box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform var(--t-med) var(--ease);
+}
+.lead-drawer.open { transform: translateX(0); }
+.lead-drawer[hidden] { display: none; }
+
+.drawer-header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-6) var(--space-6) var(--space-4); border-bottom: 1px solid var(--border-soft);
+  background: var(--white); flex-shrink: 0;
+}
+.drawer-header h2 { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; color: var(--ink-900); margin-top: var(--space-2); line-height: 1.3; }
+.drawer-body { flex: 1; overflow-y: auto; padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-6); }
+.drawer-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.drawer-meta-item {
+  background: var(--white); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+}
+.drawer-meta-item .label { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-300); margin-bottom: 3px; }
+.drawer-meta-item .value { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-900); word-break: break-word; }
+.drawer-meta-item .value.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; font-size: 12.5px; }
+
+.drawer-section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-500); margin-bottom: var(--space-2); }
+.drawer-message-panel {
+  background: var(--white); border: 1px solid var(--border-soft); border-radius: var(--radius-md);
+  padding: var(--space-5); font-size: var(--fs-base); line-height: 1.7; color: var(--ink-700);
+  white-space: pre-wrap; word-break: break-word;
+}
+.drawer-footer { padding: var(--space-4) var(--space-6); border-top: 1px solid var(--border-soft); background: var(--white); display: flex; gap: var(--space-3); flex-shrink: 0; }
+.drawer-footer .btn { flex: 1; }
+
+/* =====================================================================
+   13. TOAST
+   ===================================================================== */
+.toast-stack {
+  position: fixed; bottom: var(--space-6); right: var(--space-6); z-index: 120;
+  display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-end;
+}
+.toast {
+  display: flex; align-items: center; gap: var(--space-2);
+  background: var(--onyx-900); color: var(--white); border-radius: var(--radius-sm);
+  padding: 12px var(--space-4); font-size: var(--fs-sm); font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  animation: toast-in var(--t-med) var(--ease);
+}
+.toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+.toast.error { background: var(--danger); }
+.toast.success svg { color: var(--gold-300); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* =====================================================================
+   14. RESPONSIVE
+   ===================================================================== */
+@media (max-width: 1079px) {
+  .sidebar {
+    position: fixed; top: 0; left: 0; height: 100%; z-index: 50;
+    transform: translateX(-100%); transition: transform var(--t-med) var(--ease);
+    box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .topbar { display: flex; }
+  .content-inner { padding: var(--space-5) var(--space-5) var(--space-8); }
+}
+
+@media (min-width: 1080px) {
+  .refresh-cluster.mobile-only { display: none; }
+}
+
+@media (max-width: 640px) {
+  .content-inner { padding: var(--space-4) var(--space-4) var(--space-8); }
+  .page-header { align-items: flex-start; }
+  .page-header h1 { font-size: var(--fs-2xl); }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .stat-card { padding: var(--space-4); }
+  .stat-value { font-size: var(--fs-xl); }
+  .sort-field { margin-left: 0; width: 100%; }
+  .sort-field select { flex: 1; }
+  .controls-bar { flex-direction: column; align-items: stretch; }
+  .search-field { max-width: none; }
+  .lead-drawer { width: 100%; }
+  .drawer-meta-grid { grid-template-columns: 1fr; }
+  .lead-card-message { -webkit-line-clamp: 3; }
+  .conversation-tag span { max-width: 130px; }
+}
+
+@media (max-width: 420px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<noscript>
+  <div style="padding:40px;font-family:sans-serif;max-width:520px;margin:0 auto;text-align:center;">
+    This page requires JavaScript to load your leads. Please enable JavaScript and reload.
+  </div>
+</noscript>
+
+<div class="app-shell" id="appShell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div class="sidebar-brand">
+      <div class="brand-mark" aria-hidden="true">Z</div>
+      <div class="brand-text">
+        <span class="brand-name">ZONTAD</span>
+        <span class="brand-tagline">AI Workforce</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div>
+        <div class="nav-section-label">Workspace</div>
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item" data-disabled="true" aria-disabled="true" tabindex="-1" title="Available in the full ZONTAD dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              Dashboard
+              <span class="soon-pill">Soon</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item active" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+              Leads
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-disabled="true" aria-disabled="true" tabindex="-1" title="Available in the full ZONTAD dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></svg>
+              Conversations
+              <span class="soon-pill">Soon</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-disabled="true" aria-disabled="true" tabindex="-1" title="Available in the full ZONTAD dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="7" r="4"/></svg>
+              Employees
+              <span class="soon-pill">Soon</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-disabled="true" aria-disabled="true" tabindex="-1" title="Available in the full ZONTAD dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+              Settings
+              <span class="soon-pill">Soon</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer" id="sidebarFooter">
+      <!-- populated by JS: business card (skeleton -> real data) -->
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title">Leads</div>
+      <div class="refresh-cluster mobile-only">
+        <button type="button" class="icon-btn" id="topbarRefreshBtn" aria-label="Refresh leads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content" id="mainContent" tabindex="-1">
+      <!-- rendered entirely by JS based on view state -->
+    </main>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="lead-drawer" id="leadDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1" hidden>
+  <div class="drawer-header">
+    <div>
+      <span class="eyebrow">Lead detail</span>
+      <h2 id="drawerTitle"></h2>
+    </div>
+    <button type="button" class="icon-btn" id="drawerCloseBtn" aria-label="Close lead detail">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-footer">
+    <button type="button" class="btn btn-secondary" id="drawerCopyBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copy message
+    </button>
+    <button type="button" class="btn btn-primary" id="drawerCloseBtn2">Close</button>
+  </div>
+</aside>
+
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+<div class="sr-only" role="status" aria-live="polite" id="liveRegion"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===================================================================
+     CONFIG — adjust these to match the real application if needed.
+     =================================================================== */
+  var CONFIG = {
+    API_BASE_URL: "http://localhost:5000",
+    ENDPOINTS: {
+      profile: "/api/profile",
+      leads: "/api/customer_care/leads"
+    },
+    // Where to send the user when they need to sign in. Adjust to the
+    // real app's sign-in route if this page is mounted elsewhere.
+    LOGIN_ROUTE: "/login",
+    REQUEST_TIMEOUT_MS: 15000,
+    // Candidate keys for the existing app's auth token storage.
+    // getAuthToken() checks these, in order, across localStorage then
+    // sessionStorage. Trim this list down once the real key is known.
+    TOKEN_STORAGE_KEYS: ["token", "authToken", "access_token", "zontad_token", "auth_token", "jwt"]
+  };
+
+  /* ===================================================================
+     STATE
+     =================================================================== */
+  var state = {
+    view: "loading",       // loading | auth-required | forbidden | server-error | network-error | ready
+    authVariant: "missing",// missing | expired
+    profile: null,
+    leads: [],
+    filteredLeads: [],
+    filters: { priority: "all", search: "", sort: "newest" },
+    isRefreshing: false,
+    lastUpdatedAt: null,
+    lastFocusedEl: null
+  };
+
+  var el = {}; // cached DOM refs, filled in on init
+  var searchDebounceTimer = null;
+  var updatedLabelInterval = null;
+
+  /* ===================================================================
+     AUTH TOKEN
+     =================================================================== */
+  function getAuthToken() {
+    try {
+      for (var i = 0; i < CONFIG.TOKEN_STORAGE_KEYS.length; i++) {
+        var key = CONFIG.TOKEN_STORAGE_KEYS[i];
+        var v = window.localStorage.getItem(key);
+        if (v) return v;
+      }
+      for (var j = 0; j < CONFIG.TOKEN_STORAGE_KEYS.length; j++) {
+        var key2 = CONFIG.TOKEN_STORAGE_KEYS[j];
+        var v2 = window.sessionStorage.getItem(key2);
+        if (v2) return v2;
+      }
+    } catch (e) {
+      // storage may be unavailable (privacy mode, etc.) — treat as no token
+      console.warn("Auth storage unavailable:", e);
+    }
+    return null;
+  }
+
+  function clearAuthToken() {
+    try {
+      CONFIG.TOKEN_STORAGE_KEYS.forEach(function (key) {
+        window.localStorage.removeItem(key);
+        window.sessionStorage.removeItem(key);
+      });
+    } catch (e) { /* no-op */ }
+  }
+
+  /* ===================================================================
+     API LAYER
+     =================================================================== */
+  function apiRequest(path) {
+    var token = getAuthToken();
+    if (!token) {
+      var noTokenErr = new Error("NO_TOKEN");
+      noTokenErr.code = "NO_TOKEN";
+      return Promise.reject(noTokenErr);
+    }
+
+    var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timeoutId = controller ? setTimeout(function () { controller.abort(); }, CONFIG.REQUEST_TIMEOUT_MS) : null;
+
+    var fetchOpts = {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+      }
+    };
+    if (controller) fetchOpts.signal = controller.signal;
+
+    return fetch(CONFIG.API_BASE_URL + path, fetchOpts)
+      .catch(function (err) {
+        if (timeoutId) clearTimeout(timeoutId);
+        var e = new Error("NETWORK_ERROR");
+        e.code = "NETWORK_ERROR";
+        e.cause = err;
+        throw e;
+      })
+      .then(function (res) {
+        if (timeoutId) clearTimeout(timeoutId);
+
+        if (res.status === 401) { var e401 = new Error("UNAUTHORIZED"); e401.code = "UNAUTHORIZED"; throw e401; }
+        if (res.status === 403) { var e403 = new Error("FORBIDDEN"); e403.code = "FORBIDDEN"; throw e403; }
+        if (res.status >= 500) { var e5 = new Error("SERVER_ERROR"); e5.code = "SERVER_ERROR"; e5.status = res.status; throw e5; }
+        if (!res.ok) { var eo = new Error("REQUEST_FAILED"); eo.code = "REQUEST_FAILED"; eo.status = res.status; throw eo; }
+
+        return res.json().catch(function () {
+          var eBadJson = new Error("MALFORMED_RESPONSE");
+          eBadJson.code = "MALFORMED_RESPONSE";
+          throw eBadJson;
+        });
+      });
+  }
+
+  function fetchProfile() {
+    return apiRequest(CONFIG.ENDPOINTS.profile).then(function (json) {
+      if (!json || typeof json !== "object" || json.success !== true || !json.data || typeof json.data !== "object") {
+        var e = new Error("MALFORMED_RESPONSE");
+        e.code = "MALFORMED_RESPONSE";
+        throw e;
+      }
+      return json.data;
+    });
+  }
+
+  function fetchLeads() {
+    return apiRequest(CONFIG.ENDPOINTS.leads).then(function (json) {
+      if (!json || typeof json !== "object" || json.success !== true || !Array.isArray(json.data)) {
+        var e = new Error("MALFORMED_RESPONSE");
+        e.code = "MALFORMED_RESPONSE";
+        throw e;
+      }
+      return json.data;
+    });
+  }
+
+  /* ===================================================================
+     HELPERS — safety, text, dates, priority
+     =================================================================== */
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str).replace(/[&<>"']/g, function (ch) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+    });
+  }
+
+  function normalizePriority(p) {
+    if (typeof p !== "string") return "medium";
+    var lower = p.trim().toLowerCase();
+    if (lower === "high" || lower === "medium" || lower === "low") return lower;
+    return "medium";
+  }
+
+  function priorityDisplayLabel(p) {
+    return p === "high" ? "High priority" : p === "low" ? "Low priority" : "Medium priority";
+  }
+
+  function safeParseDate(iso) {
+    if (!iso || typeof iso !== "string") return null;
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function formatAbsolute(date) {
+    if (!date) return "Date unavailable";
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit"
+      }).format(date);
+    } catch (e) {
+      return date.toLocaleString();
+    }
+  }
+
+  function formatRelativeLabel(date) {
+    if (!date) return "Date unavailable";
+    var now = new Date();
+    var startOf = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+    var diffDays = Math.round((startOf(now) - startOf(date)) / 86400000);
+    var timePart = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(date);
+
+    if (diffDays === 0) return "Today · " + timePart;
+    if (diffDays === 1) return "Yesterday · " + timePart;
+    if (diffDays > 1 && diffDays < 7) return diffDays + " days ago";
+    if (diffDays < 0) return formatAbsolute(date); // future timestamp — just show absolute
+    return formatAbsolute(date);
+  }
+
+  function formatRelativeShort(date) {
+    if (!date) return "";
+    var now = new Date();
+    var diffMs = now.getTime() - date.getTime();
+    var diffMin = Math.round(diffMs / 60000);
+    if (diffMin < 1) return "just now";
+    if (diffMin < 60) return diffMin + "m ago";
+    var diffHr = Math.round(diffMin / 60);
+    if (diffHr < 24) return diffHr + "h ago";
+    var diffDay = Math.round(diffHr / 24);
+    return diffDay + "d ago";
+  }
+
+  // Best-effort, non-critical extraction of a few obvious facts from the
+  // free-text lead message, purely for small visual chips. Never throws;
+  // never affects the always-rendered full message text.
+  function extractHighlights(message) {
+    var out = [];
+    if (typeof message !== "string" || !message) return out;
+    try {
+      var phoneMatch = message.match(/\b\d{10}\b/);
+      if (phoneMatch) out.push({ type: "phone", label: phoneMatch[0] });
+
+      var budgetMatch = message.match(/₹\s?[\d,]+(?:\s?(?:lakh|lakhs|crore|crores|k))?/i);
+      if (budgetMatch) out.push({ type: "budget", label: budgetMatch[0].trim() });
+
+      var quotedMatch = message.match(/'([^']{2,40})'/) || message.match(/"([^"]{2,40})"/);
+      if (quotedMatch && quotedMatch[1]) out.push({ type: "name", label: quotedMatch[1].trim() });
+    } catch (e) {
+      return [];
+    }
+    return out.slice(0, 3);
+  }
+
+  function chipIconSvg(type) {
+    if (type === "phone") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+    if (type === "budget") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+  }
+
+  /* ===================================================================
+     NORMALIZE LEADS
+     =================================================================== */
+  function normalizeLeads(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.map(function (item, idx) {
+      item = item && typeof item === "object" ? item : {};
+      var createdDate = safeParseDate(item.created_at);
+      var conversationId = (typeof item.conversation_id === "string" && item.conversation_id.trim())
+        ? item.conversation_id.trim()
+        : null;
+      var title = (typeof item.title === "string" && item.title.trim()) ? item.title.trim() : "Untitled follow-up";
+      var message = (typeof item.message === "string") ? item.message : "";
+
+      return {
+        _key: "lead-" + idx,
+        employee: (typeof item.employee === "string" && item.employee) ? item.employee : "customer_care",
+        type: (typeof item.type === "string" && item.type) ? item.type : "follow_up",
+        priority: normalizePriority(item.priority),
+        title: title,
+        message: message,
+        createdAtRaw: (typeof item.created_at === "string") ? item.created_at : null,
+        createdDate: createdDate,
+        conversationId: conversationId,
+        highlights: extractHighlights(message)
+      };
+    });
+  }
+
+  /* ===================================================================
+     DOM CACHE / INIT
+     =================================================================== */
+  function cacheDom() {
+    el.appShell = document.getElementById("appShell");
+    el.sidebar = document.getElementById("sidebar");
+    el.sidebarOverlay = document.getElementById("sidebarOverlay");
+    el.sidebarFooter = document.getElementById("sidebarFooter");
+    el.menuToggle = document.getElementById("menuToggle");
+    el.topbarRefreshBtn = document.getElementById("topbarRefreshBtn");
+    el.mainContent = document.getElementById("mainContent");
+    el.drawerOverlay = document.getElementById("drawerOverlay");
+    el.leadDrawer = document.getElementById("leadDrawer");
+    el.drawerTitle = document.getElementById("drawerTitle");
+    el.drawerBody = document.getElementById("drawerBody");
+    el.drawerCloseBtn = document.getElementById("drawerCloseBtn");
+    el.drawerCloseBtn2 = document.getElementById("drawerCloseBtn2");
+    el.drawerCopyBtn = document.getElementById("drawerCopyBtn");
+    el.toastStack = document.getElementById("toastStack");
+    el.liveRegion = document.getElementById("liveRegion");
+  }
+
+  function bindGlobalEvents() {
+    el.menuToggle.addEventListener("click", function () { toggleSidebar(true); });
+    el.sidebarOverlay.addEventListener("click", function () { toggleSidebar(false); });
+    el.topbarRefreshBtn.addEventListener("click", refreshLeads);
+
+    el.drawerOverlay.addEventListener("click", closeLeadDetail);
+    el.drawerCloseBtn.addEventListener("click", closeLeadDetail);
+    el.drawerCloseBtn2.addEventListener("click", closeLeadDetail);
+    el.drawerCopyBtn.addEventListener("click", copyDrawerMessage);
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") {
+        if (!el.leadDrawer.hasAttribute("hidden")) closeLeadDetail();
+        else if (el.sidebar.classList.contains("open")) toggleSidebar(false);
+      }
+      if (ev.key === "Tab" && !el.leadDrawer.hasAttribute("hidden")) trapDrawerFocus(ev);
+    });
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(min-width: 1080px)");
+      var handler = function (e) { if (e.matches) toggleSidebar(false); };
+      if (mq.addEventListener) mq.addEventListener("change", handler);
+      else if (mq.addListener) mq.addListener(handler);
+    }
+  }
+
+  function toggleSidebar(open) {
+    el.sidebar.classList.toggle("open", open);
+    el.sidebarOverlay.classList.toggle("visible", open);
+    el.menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  /* ===================================================================
+     VIEW RENDERING — top level state switch
+     =================================================================== */
+  function renderView(view, opts) {
+    opts = opts || {};
+    state.view = view;
+    if (opts.authVariant) state.authVariant = opts.authVariant;
+
+    if (view === "loading") return renderLoadingView();
+    if (view === "auth-required") return renderAuthView();
+    if (view === "forbidden") return renderForbiddenView();
+    if (view === "server-error") return renderServerErrorView();
+    if (view === "network-error") return renderNetworkErrorView();
+    if (view === "ready") return renderReadyView();
+  }
+
+  function renderLoadingView() {
+    renderSidebarFooterSkeleton();
+    el.mainContent.innerHTML =
+      '<div class="content-inner">' +
+        '<div class="page-header">' +
+          '<div>' +
+            '<span class="eyebrow">Customer Care · Leads</span>' +
+            '<div class="skel skel-title" style="margin-top:10px;"></div>' +
+            '<div class="skel skel-sub"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="stats-grid">' +
+          '<div class="skel skel-stat"></div><div class="skel skel-stat"></div><div class="skel skel-stat"></div>' +
+        '</div>' +
+        '<div class="leads-list" aria-hidden="true">' +
+          '<div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div>' +
+        '</div>' +
+      '</div>';
+    announce("Loading your leads.");
+  }
+
+  function renderSidebarFooterSkeleton() {
+    el.sidebarFooter.innerHTML =
+      '<div class="business-card">' +
+        '<div class="sidebar-skeleton-line skel-line-sidebar" style="width:70%;height:14px;"></div>' +
+        '<div class="sidebar-skeleton-line skel-line-sidebar" style="width:45%;"></div>' +
+      '</div>';
+  }
+
+  function stateCardMarkup(opts) {
+    // opts: iconSvg, iconClass, title, message, actionsHtml
+    return (
+      '<div class="content-inner state-card-shell">' +
+        '<div class="state-card" role="alert">' +
+          '<div class="state-icon ' + (opts.iconClass || "") + '">' + opts.iconSvg + '</div>' +
+          '<h2>' + escapeHtml(opts.title) + '</h2>' +
+          '<p>' + escapeHtml(opts.message) + '</p>' +
+          '<div class="state-actions">' + (opts.actionsHtml || "") + '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  var ICONS = {
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><line x1="9.5" y1="12" x2="14.5" y2="12"/></svg>',
+    server: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="1.5"/><rect x="2" y="14" width="20" height="7" rx="1.5"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>',
+    wifiOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
+    inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>'
+  };
+
+  function renderAuthView() {
+    var expired = state.authVariant === "expired";
+    el.sidebarFooter.innerHTML = "";
+    var actions =
+      '<a class="btn btn-primary" href="' + escapeHtml(CONFIG.LOGIN_ROUTE) + '">Go to sign in</a>';
+    el.mainContent.innerHTML = stateCardMarkup({
+      iconSvg: ICONS.lock,
+      title: expired ? "Your session has expired" : "Sign in required",
+      message: expired
+        ? "For your security, please sign in again to keep viewing Customer Care leads."
+        : "Sign in to your ZONTAD business account to view leads generated by your Customer Care AI employee.",
+      actionsHtml: actions
+    });
+    announce(expired ? "Session expired. Please sign in again." : "Authentication required.");
+  }
+
+  function renderForbiddenView() {
+    el.mainContent.innerHTML = stateCardMarkup({
+      iconSvg: ICONS.shield,
+      iconClass: "warning",
+      title: "You don't have access to this",
+      message: "Your account doesn't currently have permission to view Customer Care leads. Contact your workspace owner or check your plan if you think this is a mistake.",
+      actionsHtml: '<button type="button" class="btn btn-secondary" id="retryBtn">Try again</button>'
+    });
+    bindRetry();
+    announce("You do not have permission to view leads.");
+  }
+
+  function renderServerErrorView() {
+    el.mainContent.innerHTML = stateCardMarkup({
+      iconSvg: ICONS.server,
+      iconClass: "danger",
+      title: "Something went wrong on our end",
+      message: "We couldn't load your leads right now. This is usually temporary — please try again in a moment.",
+      actionsHtml: '<button type="button" class="btn btn-primary" id="retryBtn">Retry</button>'
+    });
+    bindRetry();
+    announce("Server error loading leads.");
+  }
+
+  function renderNetworkErrorView() {
+    el.mainContent.innerHTML = stateCardMarkup({
+      iconSvg: ICONS.wifiOff,
+      iconClass: "danger",
+      title: "Connection problem",
+      message: "We couldn't reach the ZONTAD server. Check your connection and try again.",
+      actionsHtml: '<button type="button" class="btn btn-primary" id="retryBtn">Retry</button>'
+    });
+    bindRetry();
+    announce("Network error loading leads.");
+  }
+
+  function bindRetry() {
+    var btn = document.getElementById("retryBtn");
+    if (btn) btn.addEventListener("click", function () { renderView("loading"); loadAll(); });
+  }
+
+  /* ===================================================================
+     READY VIEW — dashboard shell (built once per entry into 'ready')
+     =================================================================== */
+  function renderReadyView() {
+    renderSidebarFooter();
+
+    var businessName = (state.profile && typeof state.profile.business_name === "string" && state.profile.business_name.trim())
+      ? state.profile.business_name.trim()
+      : "your business";
+
+    el.mainContent.innerHTML =
+      '<div class="content-inner">' +
+        '<div class="page-header">' +
+          '<div>' +
+            '<span class="eyebrow">Customer Care · Leads</span>' +
+            '<h1>Leads</h1>' +
+            '<p class="page-header-sub">Follow-ups your Customer Care AI employee surfaced for <strong>' + escapeHtml(businessName) + '</strong>.</p>' +
+          '</div>' +
+          '<div class="refresh-cluster">' +
+            '<span class="updated-label" id="updatedLabel"></span>' +
+            '<button type="button" class="btn btn-secondary" id="refreshBtn">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>' +
+              'Refresh' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="stats-grid" id="statsGrid"></div>' +
+
+        '<div class="controls-bar">' +
+          '<div class="search-field">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+            '<input type="search" id="searchInput" placeholder="Search leads, phone numbers, IDs…" aria-label="Search leads" />' +
+          '</div>' +
+          '<div class="filter-pills" id="filterPills" role="group" aria-label="Filter by priority"></div>' +
+          '<div class="sort-field">' +
+            '<label for="sortSelect">Sort</label>' +
+            '<select id="sortSelect" aria-label="Sort leads">' +
+              '<option value="newest">Newest first</option>' +
+              '<option value="oldest">Oldest first</option>' +
+              '<option value="priority">Highest priority</option>' +
+            '</select>' +
+          '</div>' +
+        '</div>' +
+
+        '<div id="leadsSection">' +
+          '<ul class="leads-list" id="leadsList"></ul>' +
+        '</div>' +
+      '</div>';
+
+    // cache dynamic-region refs
+    el.statsGrid = document.getElementById("statsGrid");
+    el.filterPills = document.getElementById("filterPills");
+    el.leadsList = document.getElementById("leadsList");
+    el.searchInput = document.getElementById("searchInput");
+    el.sortSelect = document.getElementById("sortSelect");
+    el.refreshBtn = document.getElementById("refreshBtn");
+    el.updatedLabel = document.getElementById("updatedLabel");
+
+    el.refreshBtn.addEventListener("click", refreshLeads);
+    el.searchInput.addEventListener("input", function (e) {
+      var val = e.target.value;
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(function () {
+        state.filters.search = val.trim();
+        applyFiltersAndRender();
+      }, 180);
+    });
+    el.sortSelect.value = state.filters.sort;
+    el.sortSelect.addEventListener("change", function (e) {
+      state.filters.sort = e.target.value;
+      applyFiltersAndRender();
+    });
+
+    el.leadsList.addEventListener("click", function (e) {
+      var card = e.target.closest("[data-lead-key]");
+      if (!card) return;
+      var key = card.getAttribute("data-lead-key");
+      var lead = state.filteredLeads.filter(function (l) { return l._key === key; })[0];
+      if (lead) openLeadDetail(lead, card);
+    });
+
+    startUpdatedLabelClock();
+    applyFiltersAndRender();
+  }
+
+  function renderSidebarFooter() {
+    var profile = state.profile;
+    var businessName = (profile && typeof profile.business_name === "string" && profile.business_name.trim())
+      ? profile.business_name.trim() : "Your business";
+    var ownerName = (profile && typeof profile.owner_name === "string" && profile.owner_name.trim())
+      ? profile.owner_name.trim() : null;
+
+    var planHtml = "";
+    var plan = (profile && profile.hired_plans && typeof profile.hired_plans === "object")
+      ? profile.hired_plans["customer-care"] : null;
+    if (plan && typeof plan === "object") {
+      var used = (typeof plan.used_this_month === "number") ? plan.used_this_month : null;
+      var limit = (typeof plan.monthly_limit === "number" && plan.monthly_limit > 0) ? plan.monthly_limit : null;
+      var planName = (typeof plan.name === "string" && plan.name) ? plan.name : null;
+      if (planName) {
+        var pct = (used !== null && limit !== null) ? Math.min(100, Math.round((used / limit) * 100)) : null;
+        planHtml =
+          '<div class="plan-chip">' +
+            '<div class="plan-chip-row"><span class="plan-chip-name">' + escapeHtml(planName) + ' plan</span>' +
+            (used !== null && limit !== null ? '<span>' + used + '/' + limit + '</span>' : '') +
+            '</div>' +
+            (pct !== null ? '<div class="plan-bar-track"><div class="plan-bar-fill" style="width:' + pct + '%"></div></div>' : '') +
+          '</div>';
+      }
+    }
+
+    el.sidebarFooter.innerHTML =
+      '<div class="business-card">' +
+        '<div>' +
+          '<div class="business-card-name">' + escapeHtml(businessName) + '</div>' +
+          (ownerName ? '<div class="business-card-owner">Signed in as ' + escapeHtml(ownerName) + '</div>' : '') +
+        '</div>' +
+        (planHtml || '') +
+      '</div>' +
+      '<button type="button" class="logout-btn" id="logoutBtn">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' +
+        'Sign out' +
+      '</button>';
+
+    var logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) logoutBtn.addEventListener("click", function () {
+      clearAuthToken();
+      state.profile = null;
+      state.leads = [];
+      renderView("auth-required", { authVariant: "missing" });
+    });
+  }
+
+  function startUpdatedLabelClock() {
+    updateUpdatedLabel();
+    clearInterval(updatedLabelInterval);
+    updatedLabelInterval = setInterval(updateUpdatedLabel, 30000);
+  }
+
+  function updateUpdatedLabel() {
+    if (!el.updatedLabel) return;
+    if (!state.lastUpdatedAt) { el.updatedLabel.textContent = ""; return; }
+    el.updatedLabel.textContent = "Updated " + formatRelativeShort(state.lastUpdatedAt);
+  }
+
+  /* ===================================================================
+     FILTER / SORT / STATS
+     =================================================================== */
+  function sortLeads(list, mode) {
+    var rank = { high: 3, medium: 2, low: 1 };
+    var copy = list.slice();
+    if (mode === "oldest") {
+      copy.sort(function (a, b) { return (a.createdDate ? a.createdDate.getTime() : 0) - (b.createdDate ? b.createdDate.getTime() : 0); });
+    } else if (mode === "priority") {
+      copy.sort(function (a, b) {
+        var diff = rank[b.priority] - rank[a.priority];
+        if (diff !== 0) return diff;
+        return (b.createdDate ? b.createdDate.getTime() : 0) - (a.createdDate ? a.createdDate.getTime() : 0);
+      });
+    } else {
+      copy.sort(function (a, b) { return (b.createdDate ? b.createdDate.getTime() : 0) - (a.createdDate ? a.createdDate.getTime() : 0); });
+    }
+    return copy;
+  }
+
+  function applyFiltersAndRender() {
+    var filtered = state.leads.slice();
+
+    if (state.filters.priority !== "all") {
+      filtered = filtered.filter(function (l) { return l.priority === state.filters.priority; });
+    }
+    if (state.filters.search) {
+      var q = state.filters.search.toLowerCase();
+      filtered = filtered.filter(function (l) {
+        return (
+          l.title.toLowerCase().indexOf(q) !== -1 ||
+          l.message.toLowerCase().indexOf(q) !== -1 ||
+          l.priority.indexOf(q) !== -1 ||
+          (l.conversationId && l.conversationId.toLowerCase().indexOf(q) !== -1)
+        );
+      });
+    }
+
+    state.filteredLeads = sortLeads(filtered, state.filters.sort);
+
+    renderStats();
+    renderFilterPills();
+    renderLeadsList();
+  }
+
+  function renderStats() {
+    if (!el.statsGrid) return;
+    var total = state.leads.length;
+    var high = state.leads.filter(function (l) { return l.priority === "high"; }).length;
+    var weekMs = 7 * 24 * 60 * 60 * 1000;
+    var now = Date.now();
+    var recent = state.leads.filter(function (l) { return l.createdDate && (now - l.createdDate.getTime()) <= weekMs && (now - l.createdDate.getTime()) >= 0; }).length;
+
+    el.statsGrid.innerHTML =
+      statCardHtml("Total leads", total, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>', "") +
+      statCardHtml("High priority", high, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>', "danger") +
+      statCardHtml("New this week", recent, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>', "success");
+  }
+
+  function statCardHtml(label, value, iconSvg, iconClass) {
+    return (
+      '<div class="stat-card">' +
+        '<div class="stat-card-top">' +
+          '<span class="stat-label">' + escapeHtml(label) + '</span>' +
+          '<span class="stat-icon ' + iconClass + '">' + iconSvg + '</span>' +
+        '</div>' +
+        '<span class="stat-value">' + value + '</span>' +
+      '</div>'
+    );
+  }
+
+  function renderFilterPills() {
+    if (!el.filterPills) return;
+    var counts = { all: state.leads.length, high: 0, medium: 0, low: 0 };
+    state.leads.forEach(function (l) { counts[l.priority] = (counts[l.priority] || 0) + 1; });
+
+    var defs = [
+      { key: "all", label: "All" },
+      { key: "high", label: "High", dot: "high" },
+      { key: "medium", label: "Medium", dot: "medium" },
+      { key: "low", label: "Low", dot: "low" }
+    ];
+
+    el.filterPills.innerHTML = defs.map(function (d) {
+      var pressed = state.filters.priority === d.key;
+      return (
+        '<button type="button" class="filter-pill" data-priority="' + d.key + '" aria-pressed="' + pressed + '">' +
+          (d.dot ? '<span class="dot ' + d.dot + '"></span>' : '') +
+          d.label + ' <span class="count">' + counts[d.key] + '</span>' +
+        '</button>'
+      );
+    }).join("");
+
+    Array.prototype.forEach.call(el.filterPills.querySelectorAll("[data-priority]"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.filters.priority = btn.getAttribute("data-priority");
+        applyFiltersAndRender();
+      });
+    });
+  }
+
+  function renderLeadsList() {
+    if (!el.leadsList) return;
+
+    if (state.leads.length === 0) {
+      el.leadsList.innerHTML = "";
+      el.leadsList.insertAdjacentHTML("afterend",
+        '<div class="mini-empty" id="emptyStateBlock">' +
+          ICONS.inbox +
+          '<h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--fs-lg);color:var(--ink-900);">No leads yet</h2>' +
+          '<p>When your Customer Care AI employee identifies a promising conversation, it will show up here automatically.</p>' +
+        '</div>'
+      );
+      return;
+    }
+
+    var existingEmpty = document.getElementById("emptyStateBlock");
+    if (existingEmpty) existingEmpty.remove();
+
+    if (state.filteredLeads.length === 0) {
+      el.leadsList.innerHTML = "";
+      el.leadsList.insertAdjacentHTML("afterend",
+        '<div class="mini-empty" id="noMatchBlock">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+          '<h2 style="font-family:var(--font-display);font-weight:600;font-size:var(--fs-lg);color:var(--ink-900);">No leads match your filters</h2>' +
+          '<p>Try a different search term or clear the priority filter.</p>' +
+          '<button type="button" class="btn btn-secondary" id="clearFiltersBtn">Clear filters</button>' +
+        '</div>'
+      );
+      var clearBtn = document.getElementById("clearFiltersBtn");
+      if (clearBtn) clearBtn.addEventListener("click", function () {
+        state.filters.priority = "all";
+        state.filters.search = "";
+        if (el.searchInput) el.searchInput.value = "";
+        applyFiltersAndRender();
+      });
+      return;
+    }
+
+    var existingNoMatch = document.getElementById("noMatchBlock");
+    if (existingNoMatch) existingNoMatch.remove();
+
+    el.leadsList.innerHTML = state.filteredLeads.map(leadCardHtml).join("");
+  }
+
+  function leadCardHtml(lead) {
+    var relTime = formatRelativeLabel(lead.createdDate);
+    var absTime = formatAbsolute(lead.createdDate);
+    var chips = lead.highlights.map(function (h) {
+      return '<span class="info-chip">' + chipIconSvg(h.type) + escapeHtml(h.label) + '</span>';
+    }).join("");
+
+    return (
+      '<li>' +
+        '<button type="button" class="lead-card" data-lead-key="' + escapeHtml(lead._key) + '">' +
+          '<div class="lead-card-top">' +
+            '<span class="priority-badge ' + lead.priority + '"><span class="dot"></span>' + priorityDisplayLabel(lead.priority) + '</span>' +
+            '<span class="lead-card-time" title="' + escapeHtml(absTime) + '">' + escapeHtml(relTime) + '</span>' +
+          '</div>' +
+          '<div class="lead-card-title">' + escapeHtml(lead.title) + '</div>' +
+          '<p class="lead-card-message">' + escapeHtml(lead.message || "No additional message provided.") + '</p>' +
+          (chips ? '<div class="lead-card-chips">' + chips + '</div>' : '') +
+          '<div class="lead-card-foot">' +
+            (lead.conversationId
+              ? '<span class="conversation-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></svg><span>Conversation · ' + escapeHtml(lead.conversationId) + '</span></span>'
+              : '<span class="conversation-tag empty">No linked conversation</span>') +
+            '<span class="view-detail-affordance">View details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>' +
+          '</div>' +
+        '</button>' +
+      '</li>'
+    );
+  }
+
+  /* ===================================================================
+     LEAD DETAIL DRAWER
+     =================================================================== */
+  function openLeadDetail(lead, triggerEl) {
+    state.lastFocusedEl = triggerEl || document.activeElement;
+
+    el.drawerTitle.textContent = lead.title;
+
+    var relTime = formatRelativeLabel(lead.createdDate);
+    var absTime = formatAbsolute(lead.createdDate);
+    var chips = lead.highlights.map(function (h) {
+      return '<span class="info-chip">' + chipIconSvg(h.type) + escapeHtml(h.label) + '</span>';
+    }).join("");
+
+    el.drawerBody.innerHTML =
+      '<div>' +
+        '<span class="priority-badge ' + lead.priority + '"><span class="dot"></span>' + priorityDisplayLabel(lead.priority) + '</span>' +
+      '</div>' +
+      '<div class="drawer-meta-grid">' +
+        '<div class="drawer-meta-item"><div class="label">Created</div><div class="value">' + escapeHtml(relTime) + '</div></div>' +
+        '<div class="drawer-meta-item"><div class="label">Exact time</div><div class="value">' + escapeHtml(absTime) + '</div></div>' +
+        '<div class="drawer-meta-item"><div class="label">Employee</div><div class="value">' + escapeHtml(lead.employee) + '</div></div>' +
+        '<div class="drawer-meta-item"><div class="label">Feed type</div><div class="value">' + escapeHtml(lead.type) + '</div></div>' +
+      '</div>' +
+      (lead.conversationId
+        ? '<div class="drawer-meta-item"><div class="label">Conversation ID</div><div class="value mono">' + escapeHtml(lead.conversationId) + '</div></div>'
+        : '<div class="drawer-meta-item"><div class="label">Conversation ID</div><div class="value" style="color:var(--ink-300);font-weight:600;">Not available for this lead</div></div>') +
+      (chips ? '<div><div class="drawer-section-label">Highlights</div><div class="lead-card-chips">' + chips + '</div></div>' : '') +
+      '<div>' +
+        '<div class="drawer-section-label">Full message</div>' +
+        '<div class="drawer-message-panel">' + escapeHtml(lead.message || "No additional message provided.") + '</div>' +
+      '</div>';
+
+    el.drawerCopyBtn.setAttribute("data-message", lead.message || "");
+
+    el.leadDrawer.removeAttribute("hidden");
+    el.drawerOverlay.classList.add("visible");
+    requestAnimationFrame(function () {
+      el.leadDrawer.classList.add("open");
+      el.drawerCloseBtn.focus();
+    });
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLeadDetail() {
+    el.leadDrawer.classList.remove("open");
+    el.drawerOverlay.classList.remove("visible");
+    document.body.style.overflow = "";
+    setTimeout(function () {
+      el.leadDrawer.setAttribute("hidden", "");
+      if (state.lastFocusedEl && document.contains(state.lastFocusedEl)) {
+        state.lastFocusedEl.focus();
+      }
+    }, 220);
+  }
+
+  function trapDrawerFocus(ev) {
+    var focusables = el.leadDrawer.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    if (!focusables.length) return;
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (ev.shiftKey && document.activeElement === first) {
+      ev.preventDefault(); last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last) {
+      ev.preventDefault(); first.focus();
+    }
+  }
+
+  function copyDrawerMessage() {
+    var msg = el.drawerCopyBtn.getAttribute("data-message") || "";
+    var done = function () { showToast("Message copied", "success"); };
+    var fail = function () { showToast("Couldn't copy message", "error"); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(done).catch(fail);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = msg;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      }
+    } catch (e) {
+      fail();
+    }
+  }
+
+  /* ===================================================================
+     TOAST
+     =================================================================== */
+  function showToast(message, kind) {
+    var t = document.createElement("div");
+    t.className = "toast" + (kind === "error" ? " error" : " success");
+    t.innerHTML = (kind === "error"
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>') +
+      '<span>' + escapeHtml(message) + '</span>';
+    el.toastStack.appendChild(t);
+    announce(message);
+    setTimeout(function () {
+      t.style.transition = "opacity 200ms ease";
+      t.style.opacity = "0";
+      setTimeout(function () { t.remove(); }, 220);
+    }, 3200);
+  }
+
+  function announce(msg) {
+    if (el.liveRegion) el.liveRegion.textContent = msg;
+  }
+
+  /* ===================================================================
+     REFRESH
+     =================================================================== */
+  function updateRefreshButtons(isLoading) {
+    [el.refreshBtn, el.topbarRefreshBtn].forEach(function (btn) {
+      if (!btn) return;
+      btn.disabled = isLoading;
+      btn.classList.toggle("spinning", isLoading && btn === el.topbarRefreshBtn);
+      var svg = btn.querySelector("svg");
+      if (svg) svg.style.animation = isLoading ? "spin 0.85s linear infinite" : "";
+    });
+  }
+
+  function refreshLeads() {
+    if (state.isRefreshing || state.view !== "ready") return;
+    state.isRefreshing = true;
+    updateRefreshButtons(true);
+
+    fetchLeads()
+      .then(function (data) {
+        state.leads = normalizeLeads(data);
+        state.lastUpdatedAt = new Date();
+        applyFiltersAndRender();
+        updateUpdatedLabel();
+        showToast("Leads updated", "success");
+      })
+      .catch(function (err) {
+        if (err.code === "UNAUTHORIZED" || err.code === "NO_TOKEN") {
+          renderView("auth-required", { authVariant: "expired" });
+        } else if (err.code === "FORBIDDEN") {
+          renderView("forbidden");
+        } else {
+          showToast("Couldn't refresh leads. Please try again.", "error");
+        }
+      })
+      .finally(function () {
+        state.isRefreshing = false;
+        updateRefreshButtons(false);
+      });
+  }
+
+  /* ===================================================================
+     INITIAL LOAD
+     =================================================================== */
+  function loadAll() {
+    var token = getAuthToken();
+    if (!token) {
+      renderView("auth-required", { authVariant: "missing" });
+      return;
+    }
+
+    // Promise.allSettled is guaranteed to exist here — see polyfill below,
+    // installed synchronously at module init, before this can ever run.
+    Promise.allSettled([fetchProfile(), fetchLeads()]).then(function (results) {
+      var profileResult = results[0];
+      var leadsResult = results[1];
+
+      if (leadsResult.status === "rejected") {
+        var err = leadsResult.reason || {};
+        if (err.code === "UNAUTHORIZED" || err.code === "NO_TOKEN") {
+          renderView("auth-required", { authVariant: "expired" });
+        } else if (err.code === "FORBIDDEN") {
+          renderView("forbidden");
+        } else if (err.code === "NETWORK_ERROR") {
+          renderView("network-error");
+        } else {
+          renderView("server-error");
+        }
+        return;
+      }
+
+      state.leads = normalizeLeads(leadsResult.value);
+      state.lastUpdatedAt = new Date();
+
+      if (profileResult.status === "fulfilled") {
+        state.profile = profileResult.value;
+      } else {
+        state.profile = null;
+        console.warn("Profile could not be loaded; continuing with leads only.", profileResult.reason);
+      }
+
+      renderView("ready");
+    });
+  }
+
+  // Minimal Promise.allSettled polyfill for older browsers. Installed
+  // synchronously here, before DOMContentLoaded can fire and call loadAll().
+  if (typeof Promise.allSettled !== "function") {
+    Promise.allSettled = function (promises) {
+      return Promise.all(promises.map(function (p) {
+        return Promise.resolve(p).then(
+          function (value) { return { status: "fulfilled", value: value }; },
+          function (reason) { return { status: "rejected", reason: reason }; }
+        );
+      }));
+    };
+  }
+
+  /* ===================================================================
+     BOOT
+     =================================================================== */
+  document.addEventListener("DOMContentLoaded", function () {
+    cacheDom();
+    bindGlobalEvents();
+    renderView("loading");
+    loadAll();
+  });
+})();
+</script>
+</body>
+</html>
