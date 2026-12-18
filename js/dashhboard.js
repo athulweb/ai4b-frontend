@@ -303,8 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Keep this roster in sync with agents.html
     const EMPLOYEES = [
         { id: 'customer-care', name: 'Customer Care', available: true },
-        { id: 'sales', name: 'AI Sales', available: true },
-        { id: 'scheduler', name: 'Scheduler', available: false }
+        { id: 'sales', name: 'AI Sales', available: false }
     ];
 
     const statEmployeesNumber = document.getElementById('statEmployeesNumber');
@@ -344,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (statEmployeesNumber) animateNumber(statEmployeesNumber, activeCount);
         if (statEmployeesSub) {
-            statEmployeesSub.textContent = `Active out of ${EMPLOYEES.length} roles on your roster`;
+            statEmployeesSub.textContent = 'Customer Care is included with every account';
         }
     }
 

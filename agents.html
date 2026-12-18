@@ -425,22 +425,9 @@
   <div id="app">
     <div class="section-intro">
       <h2>Employee Dashboard</h2>
-      <p>Hire or fire the AI employees working for your business. Only hired employees are active.</p>
+      <p>Customer Care is included with your account and stays active. AI Sales is coming soon.</p>
     </div>
     <div id="roster"></div>
-  </div>
-
-  <!-- Plan Selection Modal -->
-  <div id="planModal" class="modal-overlay">
-    <div class="modal-card">
-      <h3 class="modal-title" id="modalTitle">Select a Plan</h3>
-      <p class="modal-desc">Choose a usage tier for this agent. Coins will be deducted upon confirmation.</p>
-      <div id="modalPlansContainer"></div>
-      <div class="modal-actions">
-        <button class="modal-btn btn-cancel" onclick="closePlanModal()">Cancel</button>
-        <button class="modal-btn btn-confirm" id="confirmPlanBtn" disabled>Confirm Hire</button>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -455,41 +442,20 @@ if (!token) {
       {
         id: 'customer-care',
         name: 'Customer Care',
-        role: 'Support',
+        role: 'Main Employee',
         initials: 'CC',
-        description: 'Answers customer questions, triages support tickets, and keeps response times fast around the clock.',
-        available: true,
-        plans: {
-            "starter":  {"name": "Starter",  "limit": 300,  "cost": 500},
-            "growth":   {"name": "Growth",   "limit": 1500, "cost": 1000},
-            "business": {"name": "Business", "limit": 5000, "cost": 1500}
-        }
+        description: 'Answers customer questions, explains products and pricing, and supports your customers around the clock.',
+        kind: 'main'
       },
       {
         id: 'sales',
         name: 'AI Sales',
-        role: 'Sales',
+        role: 'Coming Soon',
         initials: 'AS',
         description: 'Qualifies inbound leads, presents your offerings, and drives conversions.',
-        available: true,
-        plans: {
-            "starter":  {"name": "Starter",  "limit": 300,  "cost": 700},
-            "growth":   {"name": "Growth",   "limit": 1500, "cost": 1200},
-            "business": {"name": "Business", "limit": 5000, "cost": 1800}
-        }
-      },
-      {
-        id: 'scheduler',
-        name: 'Scheduler',
-        role: 'Operations',
-        initials: 'SC',
-        description: 'Books appointments and keeps your calendar free of conflicts.',
-        available: false,
-        cost: 400
+        kind: 'decorative'
       }
     ];
-
-    let currentCoinBalance = 0;
 
     async function fetchCoins() {
       try {
@@ -498,8 +464,7 @@ if (!token) {
         });
         const payload = await res.json();
         if (payload.success) {
-          currentCoinBalance = payload.data.balance;
-          document.getElementById('coinBalance').textContent = currentCoinBalance;
+          document.getElementById('coinBalance').textContent = payload.data.balance;
         }
       } catch (e) { console.error('Failed to fetch coins', e); }
     }
@@ -548,34 +513,15 @@ if (!token) {
 
     async function fetchStatus(empId) {
       const res = await fetch(`${API_BASE}/api/employees/status/${encodeURIComponent(empId)}`, {
-        headers: { 
+        headers: {
           "Authorization": `Bearer ${token}`,
-          'Content-Type': 'application/json' 
+          'Content-Type': 'application/json'
         }
       });
       let payload;
       try { payload = await res.json(); } catch (e) { throw new Error('Network error'); }
       if (!payload.success) throw new Error(payload.message || 'Unable to load status');
       return !!payload.data.active;
-    }
-
-    async function setStatus(empId, active, planKey) {
-      const action = active ? 'hire' : 'fire';
-      const body = { employee_id: empId };
-      if (active && planKey) body.plan_key = planKey;
-      
-      const res = await fetch(`${API_BASE}/api/employees/${action}`, {
-        method: 'POST',
-        headers: { 
-          "Authorization": `Bearer ${token}`,
-          'Content-Type': 'application/json' 
-        },
-        body: JSON.stringify(body)
-      });
-      let payload;
-      try { payload = await res.json(); } catch (e) { throw new Error('Network error'); }
-      if (!payload.success) throw new Error(payload.message || 'Request failed');
-      return true;
     }
 
     function renderHeader(business) {
@@ -595,20 +541,16 @@ if (!token) {
       document.title = `${business.name} · Team Roster`;
     }
 
-    function buildActiveCard(emp, business) {
+    function buildMainCard(emp, business) {
       const card = document.createElement('div');
       card.className = 'badge-card';
-      
-      const hasPlans = !!emp.plans;
-      const minCost = hasPlans ? emp.plans.starter.cost : emp.cost;
-      
       card.innerHTML = `
         <span class="hole hole-left" aria-hidden="true"></span>
         <span class="hole hole-right" aria-hidden="true"></span>
         <div class="tear-line" aria-hidden="true"></div>
         <div class="badge-top">
           <span class="badge-ribbon">${emp.role}</span>
-          <span class="badge-soon" style="color:var(--accent);">Starts at ${minCost} Coins</span>
+          <span class="badge-soon" style="color:var(--accent);">Included</span>
         </div>
         <div class="badge-avatar">${emp.initials}</div>
         <h3 class="badge-name">${emp.name}</h3>
@@ -617,8 +559,8 @@ if (!token) {
           <span class="status-dot"></span>
           <span class="status-label">Checking status…</span>
         </div>
-        <button class="badge-action" type="button" disabled>Please wait…</button>
-        <p class="badge-hint"></p>
+        <button class="badge-action is-primary" type="button" disabled>Checking status…</button>
+        <p class="badge-hint">Included with every approved account. No hiring needed.</p>
       `;
 
       const statusRow = card.querySelector('.badge-status');
@@ -629,13 +571,11 @@ if (!token) {
       function paint(active) {
         statusRow.dataset.state = active ? 'active' : 'inactive';
         statusLabel.textContent = active ? 'Active' : 'Inactive';
-        actionBtn.disabled = false;
-        actionBtn.textContent = active ? 'Fire employee' : 'Hire employee';
-        actionBtn.classList.toggle('is-danger', active);
-        actionBtn.classList.toggle('is-primary', !active);
+        actionBtn.disabled = !active;
+        actionBtn.textContent = active ? 'Open Customer Care' : 'Unavailable';
         hint.textContent = active
-          ? `${emp.name} is live for ${business.name}. Firing turns it off — you can hire it again anytime.`
-          : `Hiring switches ${emp.name} on for ${business.name} right away.`;
+          ? 'Included with your account and always active. It cannot be hired or fired.'
+          : 'Customer Care becomes active once your business account is approved.';
       }
 
       function paintError(message) {
@@ -646,60 +586,11 @@ if (!token) {
         hint.textContent = 'Refresh the page to try again.';
       }
 
-      fetchStatus(emp.id).then(paint).catch(err => paintError(err.message));
-
-      actionBtn.addEventListener('click', async () => {
-        const currentlyActive = statusRow.dataset.state === 'active';
-        const nextActive = !currentlyActive;
-        
-        if (currentlyActive) {
-          const confirmed = window.confirm(`Fire ${emp.name}? This turns the feature off for ${business.name}. You will not be refunded the hire cost.`);
-          if (!confirmed) return;
-          
-          actionBtn.disabled = true;
-          actionBtn.textContent = 'Firing…';
-          try {
-            await setStatus(emp.id, nextActive, null);
-            paint(nextActive);
-            await fetchCoins(); // Refresh balance
-          } catch (err) {
-            paintError(err.message);
-          }
-        } else {
-          // Check if we have plans defined
-          if (hasPlans) {
-            openPlanModal(emp, async (chosenPlanKey) => {
-              actionBtn.disabled = true;
-              actionBtn.textContent = 'Hiring…';
-              try {
-                await setStatus(emp.id, nextActive, chosenPlanKey);
-                paint(nextActive);
-                await fetchCoins(); // Refresh balance
-              } catch (err) {
-                paintError(err.message);
-              }
-            });
-          } else {
-            if (currentCoinBalance < emp.cost) {
-              alert(`Insufficient coins. You need ${emp.cost} coins, but you only have ${currentCoinBalance} coins.`);
-              return;
-            }
-            const confirmed = window.confirm(`Hire ${emp.name} for ${emp.cost} coins? This will be deducted from your balance.`);
-            if (!confirmed) return;
-
-            actionBtn.disabled = true;
-            actionBtn.textContent = 'Hiring…';
-            try {
-              await setStatus(emp.id, nextActive, null);
-              paint(nextActive);
-              await fetchCoins(); // Refresh balance
-            } catch (err) {
-              paintError(err.message);
-            }
-          }
-        }
+      actionBtn.addEventListener('click', () => {
+        window.location.href = `chat.html?id=${encodeURIComponent(business.id)}`;
       });
 
+      fetchStatus(emp.id).then(paint).catch(err => paintError(err.message));
       return card;
     }
 
@@ -712,12 +603,17 @@ if (!token) {
         <div class="tear-line" aria-hidden="true"></div>
         <div class="badge-top">
           <span class="badge-ribbon is-muted">${emp.role}</span>
-          <span class="badge-soon">Cost: ${emp.cost} Coins</span>
+          <span class="badge-soon">Coming soon</span>
         </div>
         <div class="badge-avatar is-muted">${emp.initials}</div>
         <h3 class="badge-name">${emp.name}</h3>
         <p class="badge-desc">${emp.description}</p>
+        <div class="badge-status" data-state="inactive">
+          <span class="status-dot"></span>
+          <span class="status-label">Not available</span>
+        </div>
         <button class="badge-action" type="button" disabled>Not available yet</button>
+        <p class="badge-hint">This employee is only a preview and cannot be hired yet.</p>
       `;
       return card;
     }
@@ -726,70 +622,10 @@ if (!token) {
       const roster = document.getElementById('roster');
       roster.innerHTML = '';
       EMPLOYEES.forEach(emp => {
-        const card = emp.available ? buildActiveCard(emp, business) : buildComingSoonCard(emp);
+        const card = emp.kind === 'main' ? buildMainCard(emp, business) : buildComingSoonCard(emp);
         roster.appendChild(card);
       });
     }
-
-    let selectedPlanKey = null;
-
-    function openPlanModal(emp, onConfirm) {
-      const modal = document.getElementById('planModal');
-      const title = document.getElementById('modalTitle');
-      const container = document.getElementById('modalPlansContainer');
-      const confirmBtn = document.getElementById('confirmPlanBtn');
-      
-      title.textContent = `Select Plan for ${emp.name}`;
-      container.innerHTML = '';
-      selectedPlanKey = null;
-      confirmBtn.disabled = true;
-
-      Object.entries(emp.plans).forEach(([key, plan]) => {
-        const option = document.createElement('div');
-        option.className = 'plan-option';
-        const isAffordable = currentCoinBalance >= plan.cost;
-        
-        option.innerHTML = `
-          <div class="plan-info">
-            <span class="plan-name">${plan.name}</span>
-            <span class="plan-limit">${plan.limit} conversations / month</span>
-          </div>
-          <span class="plan-cost" style="${!isAffordable ? 'color: var(--danger);' : ''}">${plan.cost} Coins</span>
-        `;
-        
-        if (!isAffordable) {
-          option.style.opacity = '0.5';
-          option.style.cursor = 'not-allowed';
-        } else {
-          option.addEventListener('click', () => {
-            document.querySelectorAll('.plan-option').forEach(el => el.classList.remove('is-selected'));
-            option.classList.add('is-selected');
-            selectedPlanKey = key;
-            confirmBtn.disabled = false;
-          });
-        }
-        
-        container.appendChild(option);
-      });
-
-      // Show modal
-      modal.classList.add('is-open');
-
-      // Clear previous event listener
-      const newConfirmBtn = confirmBtn.cloneNode(true);
-      confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
-      
-      newConfirmBtn.addEventListener('click', () => {
-        if (selectedPlanKey) {
-          modal.classList.remove('is-open');
-          onConfirm(selectedPlanKey);
-        }
-      });
-    }
-
-    window.closePlanModal = function() {
-      document.getElementById('planModal').classList.remove('is-open');
-    };
 
     function showAccountError() {
       document.getElementById('app').innerHTML = `
