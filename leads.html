@@ -637,11 +637,10 @@ img, svg { display: block; max-width: 100%; }
             </button>
           </li>
           <li>
-            <button type="button" class="nav-item" data-disabled="true" aria-disabled="true" tabindex="-1" title="Available in the full ZONTAD dashboard">
+            <a href="chats.html" class="nav-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></svg>
               Conversations
-              <span class="soon-pill">Soon</span>
-            </button>
+            </a>
           </li>
           <li>
             <button type="button" class="nav-item" data-disabled="true" aria-disabled="true" tabindex="-1" title="Available in the full ZONTAD dashboard">
@@ -954,13 +953,14 @@ img, svg { display: block; max-width: 100%; }
       var conversationId = (typeof item.conversation_id === "string" && item.conversation_id.trim())
         ? item.conversation_id.trim()
         : null;
-      var title = (typeof item.title === "string" && item.title.trim()) ? item.title.trim() : "Untitled follow-up";
+      var title = (typeof item.title === "string" && item.title.trim()) ? item.title.trim() : "Untitled lead";
       var message = (typeof item.message === "string") ? item.message : "";
+      var leadType = (typeof item.type === "string" && item.type) ? item.type.toLowerCase() : "lead";
 
       return {
         _key: "lead-" + idx,
         employee: (typeof item.employee === "string" && item.employee) ? item.employee : "customer_care",
-        type: (typeof item.type === "string" && item.type) ? item.type : "follow_up",
+        type: leadType === "follow_up" ? "lead" : leadType,
         priority: normalizePriority(item.priority),
         title: title,
         message: message,
@@ -1167,7 +1167,7 @@ img, svg { display: block; max-width: 100%; }
           '<div>' +
             '<span class="eyebrow">Customer Care · Leads</span>' +
             '<h1>Leads</h1>' +
-            '<p class="page-header-sub">Follow-ups your Customer Care AI employee surfaced for <strong>' + escapeHtml(businessName) + '</strong>.</p>' +
+            '<p class="page-header-sub">Leads your Customer Care AI employee surfaced for <strong>' + escapeHtml(businessName) + '</strong>.</p>' +
           '</div>' +
           '<div class="refresh-cluster">' +
             '<span class="updated-label" id="updatedLabel"></span>' +
