@@ -638,17 +638,51 @@ body:not(.is-loaded) .brand-text h1{
 
 /* ---------- responsive ---------- */
 
+/* ---------- analytics ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;}
+.kpi-card{background:var(--paper);border:1px solid var(--hairline);border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow-soft);}
+.kpi-label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;}
+.kpi-value{display:block;font-family:'Fraunces',serif;font-size:34px;font-weight:500;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums;}
+.kpi-note{display:block;margin-top:8px;font-size:12px;color:var(--ink-faint);}
+.analytics-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-bottom:24px;}
+.panel{background:var(--paper);border:1px solid var(--hairline);border-radius:var(--radius-lg);padding:22px 24px;box-shadow:var(--shadow-soft);min-width:0;}
+.panel--wide{min-width:0;}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+.panel-title{font-family:'Fraunces',serif;font-size:20px;font-weight:500;color:var(--ink);margin-top:4px;line-height:1.25;}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-soft);align-items:center;}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.dot-gold{background:var(--gold);} .dot-navy{background:var(--navy);} .dot-moss{background:var(--moss);} .dot-muted{background:#cfcfc8;}
+.chart-wrap{width:100%;min-height:240px;}
+.chart-empty{height:220px;display:flex;align-items:center;justify-content:center;color:var(--ink-faint);font-size:13px;border:1px dashed var(--hairline);border-radius:12px;background:var(--canvas);}
+.trend-svg{width:100%;height:240px;display:block;}
+.status-layout{display:flex;align-items:center;gap:16px;}
+.donut-wrap{width:170px;flex-shrink:0;}
+.donut-svg{width:170px;height:170px;display:block;}
+.status-legend{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;}
+.status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;}
+.status-row-left{display:flex;align-items:center;gap:8px;color:var(--ink-soft);min-width:0;}
+.status-row strong{color:var(--ink);font-variant-numeric:tabular-nums;}
+.plan-pill{padding:6px 12px;border-radius:999px;background:var(--gold-soft);color:var(--gold-text);font-size:12px;font-weight:700;border:1px solid rgba(169,129,46,.25);white-space:nowrap;}
+.plan-body{display:flex;flex-direction:column;gap:14px;}
+.plan-numbers{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.plan-usage-main{font-family:'Fraunces',serif;font-size:28px;color:var(--ink);font-weight:500;}
+.plan-remaining{font-size:13px;color:var(--ink-soft);}
+.plan-remaining strong{color:var(--ink);}
+.plan-track{height:10px;background:#ecece7;border-radius:999px;overflow:hidden;}
+.plan-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),#c89a46);border-radius:999px;transition:width .5s ease;}
+.plan-fill.warn{background:linear-gradient(90deg,#c07a2c,#d79a3a);}
+.plan-fill.danger{background:linear-gradient(90deg,var(--danger),#d06a56);}
+.plan-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:6px;border-top:1px solid var(--hairline);}
+.meta-label{display:block;font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.plan-meta strong{font-size:18px;color:var(--ink);font-family:'Fraunces',serif;font-weight:500;}
+@media (max-width:1100px){.analytics-grid{grid-template-columns:1fr 1fr;}.panel--wide{grid-column:span 2;}}
+@media (max-width:800px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.analytics-grid{grid-template-columns:1fr;}.panel--wide{grid-column:span 1;}}
 @media (max-width:640px){
-    .ledger{
-        grid-template-columns:1fr;
-    }
-    .ledger-entry{
-        border-right:none;
-        border-bottom:1px solid var(--hairline);
-    }
-    .ledger-entry:last-child{
-        border-bottom:none;
-    }
+    .kpi-grid{grid-template-columns:1fr 1fr;gap:10px;}
+    .kpi-card{padding:16px;}
+    .kpi-value{font-size:28px;}
+    .status-layout{flex-direction:column;align-items:flex-start;}
 }
 
 @media (max-width:560px){
@@ -815,70 +849,55 @@ input:focus-visible{
         </div>
     </section>
 
-    <section class="statement" aria-label="Conversation standing">
-        <div class="statement-rule"></div>
-        <div class="statement-header">
-            <span class="eyebrow">Standing</span>
-            <span class="statement-caption">Conversation volume &amp; resolution</span>
-        </div>
-        <div class="ledger">
-            <div class="ledger-entry">
-                <span class="ledger-label">Total Messages</span>
-                <span class="ledger-value" id="messages">—</span>
-            </div>
-            <div class="ledger-entry">
-                <span class="ledger-label">Answered</span>
-                <span class="ledger-value" id="answered">—</span>
-            </div>
-            <div class="ledger-entry">
-                <span class="ledger-label">Unanswered</span>
-                <span class="ledger-value" id="unanswered">—</span>
-            </div>
-        </div>
+    <section class="kpi-grid" aria-label="Key metrics">
+        <article class="kpi-card"><span class="kpi-label">Total Messages</span><span class="kpi-value" id="messages">-</span><span class="kpi-note">Visitor messages received</span></article>
+        <article class="kpi-card"><span class="kpi-label">AI Responses</span><span class="kpi-value" id="answered">-</span><span class="kpi-note">Replies sent by assistant</span></article>
+        <article class="kpi-card"><span class="kpi-label">Unanswered</span><span class="kpi-value" id="unanswered">-</span><span class="kpi-note">Needs follow-up</span></article>
+        <article class="kpi-card"><span class="kpi-label">Conversations</span><span class="kpi-value" id="conversations">-</span><span class="kpi-note">Total chat sessions</span></article>
     </section>
 
-    <section class="statement statement--secondary" aria-label="Plan usage">
-        <div class="statement-rule"></div>
-        <div class="statement-header">
-            <span class="eyebrow">Plan Usage</span>
-            <span class="statement-caption">Monthly plan consumption to date</span>
-        </div>
-        <div class="ledger">
-            <div class="ledger-entry">
-                <span class="ledger-label">Plan</span>
-                <span class="ledger-value" id="planName">—</span>
+    <section class="analytics-grid" aria-label="Analytics charts">
+        <article class="panel panel--wide">
+            <div class="panel-head">
+                <div>
+                    <span class="eyebrow">Activity Trend</span>
+                    <h2 class="panel-title">Messages over the last 14 days</h2>
+                </div>
+                <div class="legend"><span><i class="dot dot-gold"></i>Visitor</span><span><i class="dot dot-navy"></i>AI</span></div>
             </div>
-            <div class="ledger-entry">
-                <span class="ledger-label">Used / Limit</span>
-                <span class="ledger-value" id="planUsage">—</span>
-            </div>
-            <div class="ledger-entry">
-                <span class="ledger-label">Remaining</span>
-                <span class="ledger-value" id="planRemaining">—</span>
-            </div>
-        </div>
-    </section>
+            <div id="trendChart" class="chart-wrap"></div>
+        </article>
 
-    <section class="statement statement--tertiary" aria-label="Engagement activity">
-        <div class="statement-rule"></div>
-        <div class="statement-header">
-            <span class="eyebrow">Activity</span>
-            <span class="statement-caption">Engagement across conversations</span>
-        </div>
-        <div class="ledger">
-            <div class="ledger-entry">
-                <span class="ledger-label">Conversations</span>
-                <span class="ledger-value" id="conversations">—</span>
+        <article class="panel">
+            <div class="panel-head">
+                <div>
+                    <span class="eyebrow">Conversation Status</span>
+                    <h2 class="panel-title">Current mix</h2>
+                </div>
             </div>
-            <div class="ledger-entry">
-                <span class="ledger-label">Avg Messages / Conversation</span>
-                <span class="ledger-value" id="avgMessages">—</span>
+            <div class="status-layout">
+                <div id="statusDonut" class="donut-wrap"></div>
+                <div id="statusLegend" class="status-legend"></div>
             </div>
-            <div class="ledger-entry">
-                <span class="ledger-label">Blocked Attempts</span>
-                <span class="ledger-value" id="blocked">—</span>
+        </article>
+
+        <article class="panel">
+            <div class="panel-head">
+                <div>
+                    <span class="eyebrow">Plan Usage</span>
+                    <h2 class="panel-title">Monthly capacity</h2>
+                </div>
+                <span class="plan-pill" id="planName">-</span>
             </div>
-        </div>
+            <div class="plan-body">
+                <div class="plan-numbers"><span id="planUsage" class="plan-usage-main">-</span><span class="plan-remaining"><strong id="planRemaining">-</strong> left</span></div>
+                <div class="plan-track"><div class="plan-fill" id="planFill"></div></div>
+                <div class="plan-meta">
+                    <div><span class="meta-label">Avg msgs / chat</span><strong id="avgMessages">-</strong></div>
+                    <div><span class="meta-label">Blocked attempts</span><strong id="blocked">-</strong></div>
+                </div>
+            </div>
+        </article>
     </section>
 
     <section class="search-section">
@@ -926,7 +945,7 @@ input:focus-visible{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 
-const API="http://localhost:5000";
+const API="https://zontad.pythonanywhere.com";
 
 const token = localStorage.getItem("token");
 if (!token) {
@@ -1262,27 +1281,20 @@ const unanswered=data.unanswered_questions || [];
 renderPlanBadge(plan);
 
 document.getElementById("messages").textContent=fmt(data.total_visitor_messages);
-
 document.getElementById("answered").textContent=fmt(data.total_ai_responses);
-
 document.getElementById("unanswered").textContent=fmt(unanswered.length);
-
-document.getElementById("planName").textContent=plan.plan_name || "—";
-
+document.getElementById("planName").textContent=plan.plan_name || "-";
 document.getElementById("planUsage").textContent=`${fmt(plan.used)} / ${fmt(plan.monthly_limit)}`;
-
 document.getElementById("planRemaining").textContent=fmt(plan.remaining);
-
 document.getElementById("conversations").textContent=fmt(data.total_conversations);
-
 document.getElementById("avgMessages").textContent=fmtAvg(data.avg_messages_per_conv);
-
 document.getElementById("blocked").textContent=fmt(data.blocked_attempts);
 
+renderPlanUsage(plan);
+renderTrendChart(data.daily_series || []);
+renderStatusChart(data.status_counts || {}, data.total_conversations || 0);
 renderConversations(data.recent_conversations || []);
-
 renderUnanswered(unanswered);
-
 renderTopQuestions(data.top_questions || []);
 
 document.body.classList.add("is-loaded");
@@ -1295,6 +1307,91 @@ alert("Unable to load dashboard");
 
 }
 
+}
+
+function renderPlanUsage(plan){
+    const used = Number(plan.used || 0);
+    const limit = Number(plan.monthly_limit || 0);
+    const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
+    const fill = document.getElementById('planFill');
+    if(fill){
+        fill.style.width = pct + '%';
+        fill.className = 'plan-fill' + (pct >= 90 ? ' danger' : pct >= 70 ? ' warn' : '');
+    }
+}
+
+function renderTrendChart(series){
+    const el = document.getElementById('trendChart');
+    if(!el) return;
+    if(!series || !series.length){
+        el.innerHTML = '<div class="chart-empty">No activity in the last 14 days yet.</div>';
+        return;
+    }
+    const w=700,h=240,pad={t:18,r:18,b:34,l:36};
+    const iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+    const maxV=Math.max(1,...series.map(d=>Math.max(+d.visitor_messages||0,+d.ai_responses||0)));
+    const x=i=> pad.l + (series.length===1?iw/2:(i*(iw/(series.length-1))));
+    const y=v=> pad.t + ih - ((+v||0)/maxV)*ih;
+    const pts = key => series.map((d,i)=>`${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join(' ');
+    const area = key => {
+        const p = series.map((d,i)=>`${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join(' L ');
+        return `M ${x(0).toFixed(1)},${(pad.t+ih).toFixed(1)} L ${p} L ${x(series.length-1).toFixed(1)},${(pad.t+ih).toFixed(1)} Z`;
+    };
+    const yTicks=4; let grid='';
+    for(let t=0;t<=yTicks;t++){
+        const val=Math.round((maxV/yTicks)*t); const yy=y(val);
+        grid += `<line x1="${pad.l}" y1="${yy}" x2="${w-pad.r}" y2="${yy}" stroke="#ecece7" stroke-dasharray="4 4"/>`;
+        grid += `<text x="${pad.l-8}" y="${yy+4}" text-anchor="end" font-size="10" fill="#84888c">${val}</text>`;
+    }
+    const labels = series.map((d,i)=>{
+        if(series.length>8 && i%2!==0 && i!==series.length-1) return '';
+        const dt = new Date(d.date+'T00:00:00');
+        const lab = isNaN(dt)? String(d.date).slice(5): dt.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+        return `<text x="${x(i)}" y="${h-8}" text-anchor="middle" font-size="10" fill="#84888c">${escapeHtml(lab)}</text>`;
+    }).join('');
+    const dots = (key,color)=> series.map((d,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(d[key]).toFixed(1)}" r="2.8" fill="${color}"><title>${escapeHtml(d.date)}: ${fmt(d[key]||0)}</title></circle>`).join('');
+    el.innerHTML = `<svg class="trend-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Messages trend chart">
+        ${grid}
+        <path d="${area('visitor_messages')}" fill="rgba(169,129,46,.10)"></path>
+        <path d="${area('ai_responses')}" fill="rgba(14,34,56,.06)"></path>
+        <polyline points="${pts('visitor_messages')}" fill="none" stroke="#a9812e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        <polyline points="${pts('ai_responses')}" fill="none" stroke="#0e2238" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        ${dots('visitor_messages','#a9812e')}${dots('ai_responses','#0e2238')}
+        ${labels}
+    </svg>`;
+}
+
+function renderStatusChart(counts,total){
+    const donut = document.getElementById('statusDonut');
+    const legend = document.getElementById('statusLegend');
+    if(!donut||!legend) return;
+    const items=[
+        {label:'Active', value:+(counts.active||0), color:'#3f6b4f'},
+        {label:'Expired', value:+(counts.expired||0), color:'#a9812e'},
+        {label:'Closed', value:+(counts.closed||0), color:'#0e2238'},
+    ].filter(i=>i.value>0);
+    const sum = items.reduce((a,b)=>a+b.value,0) || 0;
+    if(!sum){
+        donut.innerHTML = '<div class="chart-empty" style="height:170px">No conversations yet.</div>';
+        legend.innerHTML = '';
+        return;
+    }
+    const r=54,cx=70,cy=70,circ=2*Math.PI*r; let offset=0;
+    const segs = (items.length?items:[{label:'None',value:1,color:'#e7e7e2'}]).map(it=>{
+        const frac = it.value/sum; const dash = frac*circ; const gap=circ-dash;
+        const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.color}" stroke-width="16" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"></circle>`;
+        offset += dash; return seg;
+    }).join('');
+    donut.innerHTML = `<svg class="donut-svg" viewBox="0 0 140 140" role="img" aria-label="Conversation status chart">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f0f0eb" stroke-width="16"></circle>
+        ${segs}
+        <text x="${cx}" y="${cy-2}" text-anchor="middle" font-family="Fraunces,serif" font-size="22" fill="#14171c">${fmt(sum)}</text>
+        <text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="9" fill="#84888c" letter-spacing="1">TOTAL</text>
+    </svg>`;
+    legend.innerHTML = items.map(it=>{
+        const pct = sum? Math.round((it.value/sum)*100):0;
+        return `<div class="status-row"><span class="status-row-left"><i class="dot" style="background:${it.color}"></i>${escapeHtml(it.label)}</span><strong>${fmt(it.value)} <span style="color:#84888c;font-weight:500">(${pct}%)</span></strong></div>`;
+    }).join('') || '<div class="status-row"><span class="status-row-left">No data</span></div>';
 }
 
 function renderPlanBadge(plan){

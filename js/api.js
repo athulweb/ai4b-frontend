@@ -1,5 +1,5 @@
 // Base URL for all API calls
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = 'https://zontad.pythonanywhere.com/api';
 
 // Get stored JWT token
 function getToken() { return localStorage.getItem('token'); }

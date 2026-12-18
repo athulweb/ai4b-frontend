@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // AI Employees + Coins (mirrors agents.html's reference
     // implementation against the Flask API)
     // =====================================================
-    const API_BASE = 'http://localhost:5000';
+    const API_BASE = 'https://zontad.pythonanywhere.comanywhere.com';
     const token = localStorage.getItem('token');
 
     // Keep this roster in sync with agents.html
