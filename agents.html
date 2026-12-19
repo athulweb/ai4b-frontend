@@ -728,7 +728,9 @@ if (!token) {
 
       title.textContent = `Select Plan for ${emp.name}`;
       container.innerHTML = '';
+      selectedPlanKey = null;
       confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Confirm Hire';
 
       Object.entries(plans).forEach(([key, plan]) => {
         const option = document.createElement('div');
@@ -756,13 +758,14 @@ if (!token) {
       });
 
       modal.classList.add('is-open');
-      const newConfirmBtn = confirmBtn.cloneNode(true);
-      confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
-      newConfirmBtn.addEventListener('click', () => {
+      confirmBtn.onclick = () => {
         if (!selectedPlanKey) return;
+        const planKey = selectedPlanKey;
+        selectedPlanKey = null;
+        confirmBtn.disabled = true;
         modal.classList.remove('is-open');
-        onConfirm(selectedPlanKey);
-      });
+        onConfirm(planKey);
+      };
     }
 
     window.closePlanModal = function() {
