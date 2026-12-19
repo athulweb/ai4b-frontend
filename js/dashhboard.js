@@ -343,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (statEmployeesNumber) animateNumber(statEmployeesNumber, activeCount);
         if (statEmployeesSub) {
-            statEmployeesSub.textContent = 'Customer Care is included with every account';
+            statEmployeesSub.textContent = 'Hire Customer Care to activate employee stats';
         }
     }
 

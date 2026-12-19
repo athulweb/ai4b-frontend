@@ -250,6 +250,9 @@
   .badge-action.is-danger:hover:not(:disabled){ background:var(--danger-soft); }
   .badge-action:disabled{ opacity:.55; cursor:not-allowed; }
   .badge-action:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .badge-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .badge-actions .badge-action{ flex:1 1 140px; width:auto; margin-top:16px; }
+  .badge-actions [hidden]{ display:none; }
 
   .badge-hint{
     margin:10px 0 0;
@@ -425,9 +428,21 @@
   <div id="app">
     <div class="section-intro">
       <h2>Employee Dashboard</h2>
-      <p>Customer Care is included with your account and stays active. AI Sales is coming soon.</p>
+      <p>Hire Customer Care with a plan, fire it anytime, and open its Leads Dashboard once active. AI Sales is coming soon.</p>
     </div>
     <div id="roster"></div>
+  </div>
+
+  <div id="planModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modalTitle">Select a Plan</h3>
+      <p class="modal-desc">Choose a usage tier for Customer Care. Coins will be deducted on confirmation.</p>
+      <div id="modalPlansContainer"></div>
+      <div class="modal-actions">
+        <button class="modal-btn btn-cancel" type="button" onclick="closePlanModal()">Cancel</button>
+        <button class="modal-btn btn-confirm" id="confirmPlanBtn" type="button" disabled>Confirm Hire</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -457,6 +472,8 @@ if (!token) {
       }
     ];
 
+    let currentCoinBalance = 0;
+
     async function fetchCoins() {
       try {
         const res = await fetch(`${API_BASE}/api/coins/balance`, {
@@ -464,7 +481,8 @@ if (!token) {
         });
         const payload = await res.json();
         if (payload.success) {
-          document.getElementById('coinBalance').textContent = payload.data.balance;
+          currentCoinBalance = payload.data.balance;
+          document.getElementById('coinBalance').textContent = currentCoinBalance;
         }
       } catch (e) { console.error('Failed to fetch coins', e); }
     }
@@ -521,7 +539,26 @@ if (!token) {
       let payload;
       try { payload = await res.json(); } catch (e) { throw new Error('Network error'); }
       if (!payload.success) throw new Error(payload.message || 'Unable to load status');
-      return !!payload.data.active;
+      return payload.data;
+    }
+
+    async function setStatus(empId, active, planKey) {
+      const action = active ? 'hire' : 'fire';
+      const body = { employee_id: empId };
+      if (active && planKey) body.plan_key = planKey;
+
+      const res = await fetch(`${API_BASE}/api/employees/${action}`, {
+        method: 'POST',
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      let payload;
+      try { payload = await res.json(); } catch (e) { throw new Error('Network error'); }
+      if (!payload.success) throw new Error(payload.message || 'Request failed');
+      return payload.data;
     }
 
     function renderHeader(business) {
@@ -550,7 +587,7 @@ if (!token) {
         <div class="tear-line" aria-hidden="true"></div>
         <div class="badge-top">
           <span class="badge-ribbon">${emp.role}</span>
-          <span class="badge-soon" style="color:var(--accent);">Included</span>
+          <span class="badge-soon" style="color:var(--accent);">Plans available</span>
         </div>
         <div class="badge-avatar">${emp.initials}</div>
         <h3 class="badge-name">${emp.name}</h3>
@@ -559,35 +596,90 @@ if (!token) {
           <span class="status-dot"></span>
           <span class="status-label">Checking status…</span>
         </div>
-        <button class="badge-action is-primary" type="button" disabled>Checking status…</button>
-        <p class="badge-hint">Included with every approved account. No hiring needed.</p>
+        <div class="badge-actions">
+          <button class="badge-action is-primary" type="button" data-action="hire" hidden>Hire Customer Care</button>
+          <button class="badge-action is-danger" type="button" data-action="fire" hidden>Fire Customer Care</button>
+          <button class="badge-action is-primary" type="button" data-action="leads" hidden>Open Leads Dashboard</button>
+        </div>
+        <p class="badge-hint">Checking hire status…</p>
       `;
 
       const statusRow = card.querySelector('.badge-status');
       const statusLabel = card.querySelector('.status-label');
-      const actionBtn = card.querySelector('.badge-action');
+      const hireBtn = card.querySelector('[data-action="hire"]');
+      const fireBtn = card.querySelector('[data-action="fire"]');
+      const leadsBtn = card.querySelector('[data-action="leads"]');
       const hint = card.querySelector('.badge-hint');
 
-      function paint(active) {
+      function paint(data) {
+        const active = !!data.active;
+        card._status = data;
         statusRow.dataset.state = active ? 'active' : 'inactive';
         statusLabel.textContent = active ? 'Active' : 'Inactive';
-        actionBtn.disabled = !active;
-        actionBtn.textContent = active ? 'Open Customer Care' : 'Unavailable';
+        hireBtn.hidden = active;
+        fireBtn.hidden = !active;
+        leadsBtn.hidden = !active;
+        hireBtn.disabled = false;
+        fireBtn.disabled = false;
+        leadsBtn.disabled = false;
+        hireBtn.textContent = 'Hire Customer Care';
+        fireBtn.textContent = 'Fire Customer Care';
+        leadsBtn.textContent = 'Open Leads Dashboard';
         hint.textContent = active
-          ? 'Included with your account and always active. It cannot be hired or fired.'
-          : 'Customer Care becomes active once your business account is approved.';
+          ? 'Customer Care is hired and generating leads. Fire it to stop lead generation.'
+          : 'Choose a plan to hire Customer Care and enable its Leads Dashboard.';
       }
 
       function paintError(message) {
         statusRow.dataset.state = 'error';
         statusLabel.textContent = message || 'Unable to load status';
-        actionBtn.disabled = true;
-        actionBtn.textContent = 'Unavailable';
+        hireBtn.hidden = true;
+        fireBtn.hidden = true;
+        leadsBtn.hidden = true;
         hint.textContent = 'Refresh the page to try again.';
       }
 
-      actionBtn.addEventListener('click', () => {
-        window.location.href = `chat.html?id=${encodeURIComponent(business.id)}`;
+      async function runHire(planKey) {
+        hireBtn.disabled = true;
+        fireBtn.disabled = true;
+        leadsBtn.disabled = true;
+        hireBtn.textContent = 'Hiring…';
+        try {
+          await setStatus(emp.id, true, planKey);
+          await fetchCoins();
+          paint(await fetchStatus(emp.id));
+        } catch (err) {
+          paintError(err.message);
+        }
+      }
+
+      hireBtn.addEventListener('click', () => {
+        const plans = (card._status && card._status.plans) || {};
+        if (Object.keys(plans).length) {
+          openPlanModal(emp, plans, runHire);
+        } else {
+          runHire(null);
+        }
+      });
+
+      fireBtn.addEventListener('click', async () => {
+        const confirmed = window.confirm('Fire Customer Care? Lead generation will stop until you hire it again.');
+        if (!confirmed) return;
+        hireBtn.disabled = true;
+        fireBtn.disabled = true;
+        leadsBtn.disabled = true;
+        fireBtn.textContent = 'Firing…';
+        try {
+          await setStatus(emp.id, false);
+          await fetchCoins();
+          paint(await fetchStatus(emp.id));
+        } catch (err) {
+          paintError(err.message);
+        }
+      });
+
+      leadsBtn.addEventListener('click', () => {
+        window.location.href = 'leads.html';
       });
 
       fetchStatus(emp.id).then(paint).catch(err => paintError(err.message));
@@ -627,6 +719,56 @@ if (!token) {
       });
     }
 
+    function openPlanModal(emp, plans, onConfirm) {
+      const modal = document.getElementById('planModal');
+      const title = document.getElementById('modalTitle');
+      const container = document.getElementById('modalPlansContainer');
+      const confirmBtn = document.getElementById('confirmPlanBtn');
+      let selectedPlanKey = null;
+
+      title.textContent = `Select Plan for ${emp.name}`;
+      container.innerHTML = '';
+      confirmBtn.disabled = true;
+
+      Object.entries(plans).forEach(([key, plan]) => {
+        const option = document.createElement('div');
+        const affordable = currentCoinBalance >= plan.cost;
+        option.className = 'plan-option';
+        option.innerHTML = `
+          <div class="plan-info">
+            <span class="plan-name">${plan.name}</span>
+            <span class="plan-limit">${plan.limit} conversations / month</span>
+          </div>
+          <span class="plan-cost" style="${affordable ? '' : 'color:var(--danger);'}">${plan.cost} Coins</span>
+        `;
+        if (!affordable) {
+          option.style.opacity = '0.5';
+          option.style.cursor = 'not-allowed';
+        } else {
+          option.addEventListener('click', () => {
+            container.querySelectorAll('.plan-option').forEach(el => el.classList.remove('is-selected'));
+            option.classList.add('is-selected');
+            selectedPlanKey = key;
+            confirmBtn.disabled = false;
+          });
+        }
+        container.appendChild(option);
+      });
+
+      modal.classList.add('is-open');
+      const newConfirmBtn = confirmBtn.cloneNode(true);
+      confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+      newConfirmBtn.addEventListener('click', () => {
+        if (!selectedPlanKey) return;
+        modal.classList.remove('is-open');
+        onConfirm(selectedPlanKey);
+      });
+    }
+
+    window.closePlanModal = function() {
+      document.getElementById('planModal').classList.remove('is-open');
+    };
+
     function showAccountError() {
       document.getElementById('app').innerHTML = `
         <div class="error-card">
@@ -643,8 +785,8 @@ if (!token) {
         return;
       }
       renderHeader(business);
-      buildRoster(business);
       await fetchCoins();
+      buildRoster(business);
     }
 
     document.addEventListener('DOMContentLoaded', init);
