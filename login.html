@@ -2,451 +2,965 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#142642">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f5ef">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Sign In | Zontad</title>
+    <title>Register | Zontad</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 
-  <style>
-    :root {
-      --navy: #142642;
-      --navy-light: #203a5c;
-      --gold: #c79a43;
-      --gold-light: #f7f0e1;
-      --green: #2c8565;
-      --bg: #f8f7f3;
-      --white: #ffffff;
-      --ink: #19251f;
-      --muted: #7a847c;
-      --border: #e8e6de;
-      --danger: #a63f3a;
-      --danger-bg: #fbefed;
-      --radius: 16px;
-      --font: 'Manrope', sans-serif;
-      --display: 'Fraunces', serif;
-    }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    * {
-      box-sizing: border-box;
-    }
+    <style>
+        :root {
+            --color-white: #ffffff;
+            --color-bg: #f7f5ef;
+            --color-bg-alt: #f0eee7;
+            --color-border: #e8e4d9;
+            --color-text: #18283d;
+            --color-text-secondary: #777b7d;
+            --color-accent: #142642;
+            --color-accent-hover: #203b60;
+            --color-accent-light: #edf1f5;
+            --color-success: #2c8565;
+            --color-warning: #c18b32;
+            --color-danger: #bd5650;
+            --color-card: #ffffff;
 
-    body {
-      min-height: 100vh;
-      margin: 0;
-      padding: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font);
-      background:
-        radial-gradient(ellipse at 12% 12%, rgba(199,154,67,.09), transparent 35%),
-        radial-gradient(ellipse at 90% 90%, rgba(44,133,101,.07), transparent 35%),
-        var(--bg);
-      color: var(--ink);
-      -webkit-font-smoothing: antialiased;
-    }
+            --shadow-sm: 0 2px 8px rgba(25, 35, 45, 0.035);
+            --shadow-md: 0 12px 35px rgba(25, 35, 45, 0.065);
+            --radius-sm: 9px;
+            --radius-md: 15px;
+            --radius-lg: 22px;
 
-    button, input {
-      font: inherit;
-    }
+            --font-body: 'Manrope', sans-serif;
+        }
 
-    .login-wrapper {
-      width: 100%;
-      max-width: 430px;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    .brand {
-      text-align: center;
-      margin-bottom: 25px;
-    }
+        body {
+            min-height: 100vh;
+            padding: 45px 20px !important;
+            background:
+                radial-gradient(circle at 10% 5%, rgba(193, 139, 50, 0.07), transparent 28%),
+                radial-gradient(circle at 90% 90%, rgba(44, 133, 101, 0.055), transparent 30%),
+                var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Manrope', sans-serif;
+        }
 
-    .brand-mark {
-      width: 48px;
-      height: 48px;
-      margin: 0 auto 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 15px;
-      background: var(--navy);
-      color: var(--gold);
-      font-family: var(--display);
-      font-size: 29px;
-      box-shadow: 0 8px 20px rgba(20,38,66,.16);
-    }
+        a {
+            color: #2c8565;
+            font-weight: 700;
+        }
 
-    .brand-name {
-      margin: 0;
-      font-family: var(--display);
-      font-size: 31px;
-      font-weight: 600;
-      letter-spacing: -.7px;
-      color: var(--navy);
-    }
+        a:hover {
+            color: #1e654d;
+        }
 
-    .brand-tagline {
-      margin: 5px 0 0;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.7px;
-      text-transform: uppercase;
-    }
+        .register-shell {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+        }
 
-    .login-card {
-      padding: 35px;
-      border: 1px solid rgba(232,230,222,.95);
-      border-radius: 22px;
-      background: rgba(255,255,255,.96);
-      box-shadow:
-        0 25px 65px -35px rgba(20,38,66,.23),
-        0 3px 12px rgba(20,38,66,.035);
-    }
+        .register-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            color: var(--color-accent);
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
 
-    .card-heading {
-      margin: 0;
-      font-family: var(--display);
-      font-size: 25px;
-      font-weight: 600;
-      color: var(--navy);
-      letter-spacing: -.3px;
-    }
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 11px;
+            background: var(--color-accent);
+            color: #f5d28a;
+            font-size: 19px;
+        }
 
-    .card-description {
-      margin: 7px 0 25px;
-      font-size: 12px;
-      line-height: 1.7;
-      color: var(--muted);
-    }
+        .register-card {
+            padding: 42px !important;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(226, 222, 211, 0.9);
+            border-radius: 22px;
+            box-shadow: 0 18px 55px rgba(30, 40, 50, 0.065);
+        }
 
-    .form-group {
-      margin-bottom: 19px;
-    }
+        .register-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
 
-    label {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--navy);
-    }
+        .register-heading .eyebrow {
+            display: inline-block;
+            margin-bottom: 13px;
+            color: #9b783d;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
 
-    .input-wrap {
-      position: relative;
-    }
+        .register-heading h1 {
+            margin-bottom: 9px;
+            color: #142642;
+            font-family: 'Fraunces', serif;
+            font-size: clamp(29px, 5vw, 38px);
+            font-weight: 600;
+            letter-spacing: -1px;
+        }
 
-    .form-input {
-      width: 100%;
-      min-height: 48px;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      outline: none;
-      background: #fff;
-      color: var(--ink);
-      font-size: 13px;
-      transition: border-color .2s, box-shadow .2s;
-    }
+        .register-heading p {
+            color: #858782;
+            font-size: 13px;
+            line-height: 1.7;
+        }
 
-    .form-input::placeholder {
-      color: #a3aaa3;
-    }
+        /* Step indicator */
 
-    .form-input:hover {
-      border-color: #c9c9bd;
-    }
+        .step-indicator {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin: 0 0 38px;
+            padding: 0;
+        }
 
-    .form-input:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(44,133,101,.10);
-    }
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 17px;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background: #e8e4d9;
+            z-index: 0;
+        }
 
-    #password {
-      padding-right: 75px;
-    }
+        .step {
+            position: relative;
+            z-index: 1;
+            padding: 0 5px;
+            background: transparent !important;
+            color: #a0a19c;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+        }
 
-    .password-toggle {
-      position: absolute;
-      top: 50%;
-      right: 10px;
-      transform: translateY(-50%);
-      padding: 7px 8px;
-      border: 0;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--green);
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+        .step-circle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            margin: 0 auto 9px;
+            border: 1px solid #e4e1d8;
+            border-radius: 50%;
+            background: #fff;
+            color: #92958f;
+            font-size: 12px;
+            font-weight: 800;
+            transition: all 0.2s ease;
+        }
 
-    .password-toggle:hover {
-      background: #eaf3ed;
-    }
+        .step.active {
+            color: #142642;
+        }
 
-    .password-toggle:focus-visible,
-    .submit-btn:focus-visible,
-    a:focus-visible {
-      outline: 3px solid var(--gold);
-      outline-offset: 3px;
-    }
+        .step.active .step-circle {
+            border-color: #142642;
+            background: #142642;
+            color: #fff;
+            box-shadow: 0 0 0 5px rgba(20, 38, 66, 0.07);
+        }
 
-    .alert {
-      margin-bottom: 18px;
-      padding: 12px 14px;
-      border: 1px solid #efd2ce;
-      border-radius: 10px;
-      background: var(--danger-bg);
-      color: var(--danger);
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.6;
-    }
+        .step.completed {
+            color: #2c8565;
+        }
 
-    .hidden {
-      display: none !important;
-    }
+        .step.completed .step-circle {
+            border-color: #2c8565;
+            background: #2c8565;
+            color: white;
+        }
 
-    .submit-btn {
-      width: 100%;
-      min-height: 49px;
-      margin-top: 5px;
-      padding: 13px 16px;
-      border: 1px solid var(--navy);
-      border-radius: 11px;
-      background: var(--navy);
-      color: white;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background .2s, transform .2s, box-shadow .2s;
-    }
+        /* Form sections */
 
-    .submit-btn:hover {
-      background: var(--navy-light);
-      box-shadow: 0 7px 17px rgba(20,38,66,.15);
-      transform: translateY(-1px);
-    }
+        .form-section {
+            animation: sectionEnter 0.25s ease;
+        }
 
-    .submit-btn:disabled {
-      opacity: .65;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
+        @keyframes sectionEnter {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
-    .footer-links {
-      margin-top: 24px;
-      text-align: center;
-    }
+        .form-section h3 {
+            margin-bottom: 23px !important;
+            color: #142642;
+            font-family: 'Fraunces', serif;
+            font-size: 24px;
+            font-weight: 500;
+        }
 
-    .footer-links p {
-      margin: 10px 0;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.7;
-    }
+        .form-section h4 {
+            color: #142642;
+            font-size: 14px;
+            font-weight: 800;
+        }
 
-    .footer-links a {
-      color: var(--green);
-      font-weight: 800;
-      text-decoration: none;
-    }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
 
-    .footer-links a:hover {
-      color: var(--navy);
-      text-decoration: underline;
-    }
+        .form-group {
+            min-width: 0;
+            margin-bottom: 19px;
+        }
 
-    .back-home {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 5px;
-      color: var(--muted) !important;
-      font-weight: 600 !important;
-    }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #35445a;
+            font-size: 12px;
+            font-weight: 800;
+        }
 
-    .security-note {
-      margin-top: 19px;
-      text-align: center;
-      color: #929990;
-      font-size: 9px;
-      letter-spacing: .2px;
-    }
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            min-height: 45px;
+            padding: 11px 13px;
+            border: 1px solid #e5e2d9;
+            border-radius: 9px;
+            background: #fff;
+            color: #18283d;
+            font-family: 'Manrope', sans-serif;
+            font-size: 13px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
 
-    @media (max-width: 480px) {
-      body {
-        padding: 17px;
-      }
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: #afb0aa;
+        }
 
-      .login-card {
-        padding: 26px 21px;
-      }
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #73879d;
+            box-shadow: 0 0 0 3px rgba(20, 38, 66, 0.07);
+        }
 
-      .brand-name {
-        font-size: 28px;
-      }
+        .form-textarea {
+            min-height: 105px;
+            resize: vertical;
+            line-height: 1.65;
+        }
 
-      .card-heading {
-        font-size: 23px;
-      }
-    }
+        .form-section .text-muted {
+            color: #92948e;
+            font-size: 12px;
+        }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition-duration: .001ms !important;
-      }
-    }
-  </style>
+        /* FAQ fields */
+
+        #faqContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .faq-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            align-items: start;
+            gap: 10px;
+            padding: 13px;
+            border: 1px solid #ece9e1;
+            border-radius: 11px;
+            background: #fbfaf7;
+        }
+
+        .faq-item .form-group {
+            margin-bottom: 0;
+        }
+
+        .faq-item .btn-remove-faq {
+            width: 39px;
+            height: 42px;
+            padding: 0;
+            color: #a45b55;
+            border-color: #eadbd8;
+            background: #fff;
+        }
+
+        /* Buttons */
+
+        .btn {
+            min-height: 43px;
+            padding: 10px 19px;
+            border-radius: 9px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            border: 1px solid #142642;
+            background: #142642;
+            color: #fff !important;
+        }
+
+        .btn-primary:hover {
+            background: #203b60;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            border: 1px solid #2c8565;
+            background: #2c8565;
+            color: #fff !important;
+        }
+
+        .btn-success:hover {
+            background: #226d52;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            border: 1px solid #e3e0d7;
+            background: #fff;
+            color: #45546a;
+        }
+
+        .btn-outline:hover {
+            border-color: #c9c4b7;
+            background: #f8f7f3;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Navigation */
+
+        .form-navigation {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid #efede7;
+        }
+
+        .account-footer {
+            margin-top: 25px;
+            text-align: center;
+            color: #888b86;
+            font-size: 12px;
+        }
+
+        .account-footer a {
+            text-decoration: none;
+        }
+
+        .register-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 20px;
+            color: #9b9d97;
+            font-size: 10px;
+        }
+
+        /* Toast compatibility */
+
+        .toast {
+            font-family: 'Manrope', sans-serif;
+            font-size: 13px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 650px) {
+            body {
+                padding: 22px 12px !important;
+            }
+
+            .register-card {
+                padding: 25px 19px !important;
+                border-radius: 16px;
+            }
+
+            .register-heading {
+                margin-bottom: 28px;
+            }
+
+            .step-indicator {
+                margin-bottom: 30px;
+            }
+
+            .step {
+                font-size: 9px;
+            }
+
+            .step-circle {
+                width: 31px;
+                height: 31px;
+                font-size: 11px;
+            }
+
+            .step-indicator::before {
+                top: 15px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .faq-item {
+                grid-template-columns: 1fr auto;
+            }
+
+            .faq-item .form-group:first-child,
+            .faq-item .form-group:nth-child(2) {
+                grid-column: 1;
+            }
+
+            .faq-item .form-group:last-child {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+            }
+
+            .form-section h3 {
+                font-size: 21px;
+            }
+
+            .form-navigation .btn {
+                padding: 10px 13px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .step {
+                font-size: 8px;
+            }
+
+            .register-card {
+                padding: 22px 15px !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-  <main class="login-wrapper">
+    <main class="register-shell">
 
-    <header class="brand">
-      <div class="brand-mark" aria-hidden="true">Z</div>
-      <h1 class="brand-name">Zontad</h1>
-      <p class="brand-tagline">AI Workforce Platform</p>
-    </header>
-
-    <section class="login-card">
-
-      <h2 class="card-heading">Welcome back.</h2>
-      <p class="card-description">
-        Sign in to manage your AI employees and business operations.
-      </p>
-
-      <div
-        id="loginError"
-        class="alert hidden"
-        role="alert"
-        aria-live="assertive">
-      </div>
-
-      <form id="loginForm">
-
-        <div class="form-group">
-          <label for="username">Username</label>
-          <input
-            type="text"
-            id="username"
-            class="form-input"
-            placeholder="Enter your username"
-            required
-            autocomplete="username"
-            autocapitalize="none"
-            spellcheck="false"
-            maxlength="150">
+        <div class="register-brand">
+            <span class="brand-mark">Z</span>
+            <span>zontad</span>
         </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
+        <div class="card register-card fade-in" id="registerFormContainer">
 
-          <div class="input-wrap">
-            <input
-              type="password"
-              id="password"
-              class="form-input"
-              placeholder="Enter your password"
-              required
-              autocomplete="current-password"
-              maxlength="256">
+            <header class="register-heading">
+                <span class="eyebrow">Get started with Zontad</span>
+                <h1>Build your AI workforce.</h1>
+                <p>Set up your business profile and prepare your first AI employee.</p>
+            </header>
 
-            <button
-              type="button"
-              class="password-toggle"
-              id="togglePassword"
-              aria-controls="password"
-              aria-pressed="false">
-              Show
-            </button>
-          </div>
+            <div class="step-indicator">
+                <div class="step active">
+                    <div class="step-circle">1</div>
+                    <div>Business</div>
+                </div>
+
+                <div class="step">
+                    <div class="step-circle">2</div>
+                    <div>Knowledge</div>
+                </div>
+
+                <div class="step">
+                    <div class="step-circle">3</div>
+                    <div>Contact</div>
+                </div>
+
+                <div class="step">
+                    <div class="step-circle">4</div>
+                    <div>Account</div>
+                </div>
+            </div>
+
+            <form id="registerForm" novalidate>
+
+                <!-- Step 1: Business Information -->
+                <div class="form-section" id="step1">
+
+                    <h3>Business Information</h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Business Name *</label>
+                            <input
+                                type="text"
+                                name="business_name"
+                                class="form-input"
+                                placeholder="Your business name"
+                                maxlength="150"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Category / Industry *</label>
+                            <select name="business_category" class="form-select" required>
+                                <option value="">Select Category</option>
+                                <option value="SaaS">Software & IT</option>
+                                <option value="E-commerce">E-commerce</option>
+                                <option value="Agency">Agency / Services</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Industry *</label>
+                        <input
+                            type="text"
+                            name="industry"
+                            class="form-input"
+                            placeholder="e.g. IT Services"
+                            maxlength="120"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Business Description *</label>
+                        <textarea
+                            name="business_description"
+                            class="form-textarea"
+                            placeholder="Tell us what your business does..."
+                            maxlength="3000"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Year Started</label>
+                        <input
+                            type="number"
+                            name="year_started"
+                            class="form-input"
+                            min="1900"
+                            max="2026"
+                            placeholder="e.g. 2020"
+                        >
+                    </div>
+
+                    <div class="form-navigation" style="justify-content: flex-end;">
+                        <button type="button" class="btn btn-primary btn-next">
+                            Continue to Knowledge →
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Step 2: Knowledge -->
+                <div class="form-section hidden" id="step2">
+
+                    <h3>Services, Products & Pricing</h3>
+
+                    <div class="form-group">
+                        <label>Services Description *</label>
+                        <textarea
+                            name="services_description"
+                            class="form-textarea"
+                            placeholder="Describe your main services..."
+                            maxlength="5000"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Products Description</label>
+                        <textarea
+                            name="products_description"
+                            class="form-textarea"
+                            placeholder="Describe your products, if applicable..."
+                            maxlength="5000"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pricing Information</label>
+                        <textarea
+                            name="pricing_info"
+                            class="form-textarea"
+                            placeholder="General pricing structure or starting prices..."
+                            maxlength="3000"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Target Customers *</label>
+                        <textarea
+                            name="target_customers"
+                            class="form-textarea"
+                            placeholder="Who are your ideal customers?"
+                            maxlength="3000"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div style="margin-top: 30px; margin-bottom: 14px;">
+                        <h4>Frequently Asked Questions</h4>
+                        <p class="text-muted">Add common questions and answers to help your AI employee understand your business.</p>
+                    </div>
+
+                    <div id="faqContainer">
+
+                        <div class="faq-item form-row mb-2">
+
+                            <div class="form-group" style="flex: 2;">
+                                <input
+                                    type="text"
+                                    class="form-input faq-q"
+                                    placeholder="Question"
+                                    maxlength="500"
+                                >
+                            </div>
+
+                            <div class="form-group" style="flex: 2;">
+                                <input
+                                    type="text"
+                                    class="form-input faq-a"
+                                    placeholder="Answer"
+                                    maxlength="1500"
+                                >
+                            </div>
+
+                            <div class="form-group" style="flex: 0 0 auto;">
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-remove-faq"
+                                    title="Remove FAQ"
+                                    aria-label="Remove FAQ"
+                                >✕</button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="addFaqBtn" class="btn btn-outline btn-sm mt-2">
+                        + Add Another FAQ
+                    </button>
+
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-outline btn-prev">
+                            ← Back
+                        </button>
+
+                        <button type="button" class="btn btn-primary btn-next">
+                            Continue to Contact →
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Step 3: Contact -->
+                <div class="form-section hidden" id="step3">
+
+                    <h3>Contact & Operations</h3>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>Business Email *</label>
+                            <input
+                                type="email"
+                                name="business_email"
+                                class="form-input"
+                                placeholder="business@example.com"
+                                maxlength="254"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input
+                                type="tel"
+                                name="phone_number"
+                                class="form-input"
+                                placeholder="Business contact number"
+                                maxlength="30"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>Website URL</label>
+                            <input
+                                type="url"
+                                name="website"
+                                class="form-input"
+                                placeholder="https://example.com"
+                                maxlength="500"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Working Hours</label>
+                            <input
+                                type="text"
+                                name="working_hours"
+                                class="form-input"
+                                placeholder="e.g. Mon-Fri 9AM-5PM"
+                                maxlength="150"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label>Business Address *</label>
+                        <input
+                            type="text"
+                            name="address"
+                            class="form-input"
+                            placeholder="Street address"
+                            maxlength="500"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>Country *</label>
+                            <input
+                                type="text"
+                                name="country"
+                                class="form-input"
+                                placeholder="Country"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>State *</label>
+                            <input
+                                type="text"
+                                name="state"
+                                class="form-input"
+                                placeholder="State / Province"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>City *</label>
+                            <input
+                                type="text"
+                                name="city"
+                                class="form-input"
+                                placeholder="City"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Number of Employees</label>
+                            <input
+                                type="number"
+                                name="number_of_employees"
+                                class="form-input"
+                                min="1"
+                                placeholder="e.g. 12"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label>Support Email</label>
+                        <input
+                            type="email"
+                            name="support_contact"
+                            class="form-input"
+                            placeholder="support@example.com"
+                            maxlength="254"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sales Email</label>
+                        <input
+                            type="email"
+                            name="sales_contact"
+                            class="form-input"
+                            placeholder="sales@example.com"
+                            maxlength="254"
+                        >
+                    </div>
+
+                    <div class="form-navigation">
+
+                        <button type="button" class="btn btn-outline btn-prev">
+                            ← Back
+                        </button>
+
+                        <button type="button" class="btn btn-primary btn-next">
+                            Final Step →
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- Step 4: Account -->
+                <div class="form-section hidden" id="step4">
+
+                    <h3>Create Your Account</h3>
+
+                    <div class="form-group">
+                        <label>Owner / Contact Name *</label>
+                        <input
+                            type="text"
+                            name="owner_name"
+                            class="form-input"
+                            placeholder="Full name"
+                            maxlength="150"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Username *</label>
+                        <input
+                            type="text"
+                            name="username"
+                            class="form-input"
+                            placeholder="Choose a username"
+                            maxlength="150"
+                            autocomplete="username"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>Password *</label>
+                            <input
+                                type="password"
+                                name="password"
+                                id="password"
+                                class="form-input"
+                                placeholder="Create a password"
+                                autocomplete="new-password"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Confirm Password *</label>
+                            <input
+                                type="password"
+                                id="confirm_password"
+                                name="confirm_password"
+                                class="form-input"
+                                placeholder="Confirm your password"
+                                autocomplete="new-password"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-navigation">
+
+                        <button type="button" class="btn btn-outline btn-prev">
+                            ← Back
+                        </button>
+
+                        <button type="submit" class="btn btn-success">
+                            Complete Registration →
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            <div class="account-footer">
+                Already have an account?
+                <a href="login.html">Sign in here</a>
+            </div>
+
         </div>
 
-        <button
-          type="submit"
-          class="submit-btn"
-          id="loginButton">
-          Sign In
-        </button>
+        <div class="register-note">
+            <span>◆</span>
+            <span>Your business information is used to configure your Zontad workspace.</span>
+        </div>
 
-      </form>
+    </main>
 
-      <div class="footer-links">
-        <p>
-          Don't have an account?
-          <a href="register.html">Register here</a>
-        </p>
-
-        <p>
-          <a href="index.html" class="back-home">
-            ← Back to Home
-          </a>
-        </p>
-      </div>
-
-    </section>
-
-    <p class="security-note">
-      Secure account access · Zontad
-    </p>
-
-  </main>
-
-  <!-- Existing authentication scripts: unchanged -->
-  <script src="js/api.js"></script>
-  <script src="js/auth1.js"></script>
-
-  <script>
-    (function () {
-      'use strict';
-
-      const password = document.getElementById('password');
-      const toggle = document.getElementById('togglePassword');
-      const form = document.getElementById('loginForm');
-      const username = document.getElementById('username');
-      const button = document.getElementById('loginButton');
-
-      toggle.addEventListener('click', function () {
-        const showing = password.type === 'text';
-
-        password.type = showing ? 'password' : 'text';
-        toggle.textContent = showing ? 'Show' : 'Hide';
-        toggle.setAttribute('aria-pressed', String(!showing));
-      });
-
-      // Prevent accidental repeated form submissions.
-      // Authentication logic remains in auth1.js.
-      form.addEventListener('submit', function () {
-        if (!form.checkValidity()) return;
-
-        if (button.disabled) return;
-
-        button.disabled = true;
-        button.textContent = 'Signing in…';
-
-        // Restore the button if authentication does not navigate away.
-        window.setTimeout(function () {
-          button.disabled = false;
-          button.textContent = 'Sign In';
-        }, 10000);
-      });
-
-      // Remove accidental whitespace around usernames.
-      username.addEventListener('change', function () {
-        username.value = username.value.trim();
-      });
-
-    })();
-  </script>
+    <script src="js/api.js"></script>
+    <script src="js/auth1.js"></script>
 
 </body>
 </html>
