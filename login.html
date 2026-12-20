@@ -1,42 +1,452 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | AI Workforce Platform</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142642">
+
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Sign In | Zontad</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #142642;
+      --navy-light: #203a5c;
+      --gold: #c79a43;
+      --gold-light: #f7f0e1;
+      --green: #2c8565;
+      --bg: #f8f7f3;
+      --white: #ffffff;
+      --ink: #19251f;
+      --muted: #7a847c;
+      --border: #e8e6de;
+      --danger: #a63f3a;
+      --danger-bg: #fbefed;
+      --radius: 16px;
+      --font: 'Manrope', sans-serif;
+      --display: 'Fraunces', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font);
+      background:
+        radial-gradient(ellipse at 12% 12%, rgba(199,154,67,.09), transparent 35%),
+        radial-gradient(ellipse at 90% 90%, rgba(44,133,101,.07), transparent 35%),
+        var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 15px;
+      background: var(--navy);
+      color: var(--gold);
+      font-family: var(--display);
+      font-size: 29px;
+      box-shadow: 0 8px 20px rgba(20,38,66,.16);
+    }
+
+    .brand-name {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 31px;
+      font-weight: 600;
+      letter-spacing: -.7px;
+      color: var(--navy);
+    }
+
+    .brand-tagline {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+
+    .login-card {
+      padding: 35px;
+      border: 1px solid rgba(232,230,222,.95);
+      border-radius: 22px;
+      background: rgba(255,255,255,.96);
+      box-shadow:
+        0 25px 65px -35px rgba(20,38,66,.23),
+        0 3px 12px rgba(20,38,66,.035);
+    }
+
+    .card-heading {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 25px;
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: -.3px;
+    }
+
+    .card-description {
+      margin: 7px 0 25px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 19px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .form-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-input::placeholder {
+      color: #a3aaa3;
+    }
+
+    .form-input:hover {
+      border-color: #c9c9bd;
+    }
+
+    .form-input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(44,133,101,.10);
+    }
+
+    #password {
+      padding-right: 75px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .password-toggle:hover {
+      background: #eaf3ed;
+    }
+
+    .password-toggle:focus-visible,
+    .submit-btn:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .alert {
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      border: 1px solid #efd2ce;
+      border-radius: 10px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 5px;
+      padding: 13px 16px;
+      border: 1px solid var(--navy);
+      border-radius: 11px;
+      background: var(--navy);
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .2s, transform .2s, box-shadow .2s;
+    }
+
+    .submit-btn:hover {
+      background: var(--navy-light);
+      box-shadow: 0 7px 17px rgba(20,38,66,.15);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .footer-links {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    .footer-links p {
+      margin: 10px 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .footer-links a {
+      color: var(--green);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--navy);
+      text-decoration: underline;
+    }
+
+    .back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      color: var(--muted) !important;
+      font-weight: 600 !important;
+    }
+
+    .security-note {
+      margin-top: 19px;
+      text-align: center;
+      color: #929990;
+      font-size: 9px;
+      letter-spacing: .2px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 17px;
+      }
+
+      .login-card {
+        padding: 26px 21px;
+      }
+
+      .brand-name {
+        font-size: 28px;
+      }
+
+      .card-heading {
+        font-size: 23px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: .001ms !important;
+      }
+    }
+  </style>
 </head>
-<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh;">
-    
-    <div class="card fade-in" style="width: 100%; max-width: 400px; padding: 2.5rem;">
-        <div class="text-center mb-4">
-            <h2 style="color: var(--color-accent);">✦ AI Workforce</h2>
-            <p class="text-muted">Sign in to your account</p>
+
+<body>
+
+  <main class="login-wrapper">
+
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">Z</div>
+      <h1 class="brand-name">Zontad</h1>
+      <p class="brand-tagline">AI Workforce Platform</p>
+    </header>
+
+    <section class="login-card">
+
+      <h2 class="card-heading">Welcome back.</h2>
+      <p class="card-description">
+        Sign in to manage your AI employees and business operations.
+      </p>
+
+      <div
+        id="loginError"
+        class="alert hidden"
+        role="alert"
+        aria-live="assertive">
+      </div>
+
+      <form id="loginForm">
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            class="form-input"
+            placeholder="Enter your username"
+            required
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="150">
         </div>
 
-        <div id="loginError" class="alert hidden" style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.9rem;"></div>
+        <div class="form-group">
+          <label for="password">Password</label>
 
-        <form id="loginForm">
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" class="form-input" required autocomplete="username">
-            </div>
-            
-            <div class="form-group mb-4">
-                <label for="password">Password</label>
-                <input type="password" id="password" class="form-input" required autocomplete="current-password">
-            </div>
-            
-            <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
-        </form>
-        
-        <div class="text-center mt-4">
-            <p class="text-muted" style="font-size: 0.9rem;">Don't have an account? <a href="register.html">Register here</a></p>
-            <p class="text-muted mt-2" style="font-size: 0.85rem;"><a href="index.html">← Back to Home</a></p>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              class="form-input"
+              placeholder="Enter your password"
+              required
+              autocomplete="current-password"
+              maxlength="256">
+
+            <button
+              type="button"
+              class="password-toggle"
+              id="togglePassword"
+              aria-controls="password"
+              aria-pressed="false">
+              Show
+            </button>
+          </div>
         </div>
-    </div>
 
-    <script src="js/api.js"></script>
-    <script src="js/auth1.js"></script>
+        <button
+          type="submit"
+          class="submit-btn"
+          id="loginButton">
+          Sign In
+        </button>
+
+      </form>
+
+      <div class="footer-links">
+        <p>
+          Don't have an account?
+          <a href="register.html">Register here</a>
+        </p>
+
+        <p>
+          <a href="index.html" class="back-home">
+            ← Back to Home
+          </a>
+        </p>
+      </div>
+
+    </section>
+
+    <p class="security-note">
+      Secure account access · Zontad
+    </p>
+
+  </main>
+
+  <!-- Existing authentication scripts: unchanged -->
+  <script src="js/api.js"></script>
+  <script src="js/auth1.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const password = document.getElementById('password');
+      const toggle = document.getElementById('togglePassword');
+      const form = document.getElementById('loginForm');
+      const username = document.getElementById('username');
+      const button = document.getElementById('loginButton');
+
+      toggle.addEventListener('click', function () {
+        const showing = password.type === 'text';
+
+        password.type = showing ? 'password' : 'text';
+        toggle.textContent = showing ? 'Show' : 'Hide';
+        toggle.setAttribute('aria-pressed', String(!showing));
+      });
+
+      // Prevent accidental repeated form submissions.
+      // Authentication logic remains in auth1.js.
+      form.addEventListener('submit', function () {
+        if (!form.checkValidity()) return;
+
+        if (button.disabled) return;
+
+        button.disabled = true;
+        button.textContent = 'Signing in…';
+
+        // Restore the button if authentication does not navigate away.
+        window.setTimeout(function () {
+          button.disabled = false;
+          button.textContent = 'Sign In';
+        }, 10000);
+      });
+
+      // Remove accidental whitespace around usernames.
+      username.addEventListener('change', function () {
+        username.value = username.value.trim();
+      });
+
+    })();
+  </script>
+
 </body>
 </html>
