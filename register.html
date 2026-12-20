@@ -1,222 +1,966 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register | AI Workforce Platform</title>
+    <meta name="theme-color" content="#f7f5ef">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <title>Register | Zontad</title>
+
     <link rel="stylesheet" href="css/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
-        .step-indicator { display: flex; justify-content: space-between; margin-bottom: 2rem; position: relative; }
-        .step-indicator::before { content:''; position: absolute; top: 15px; left: 0; right: 0; height: 2px; background: var(--color-border); z-index: 1; }
-        .step { position: relative; z-index: 2; background: var(--color-bg); padding: 0 10px; color: var(--color-text-secondary); font-weight: 500; font-size: 0.9rem; }
-        .step.active { color: var(--color-accent); }
-        .step.completed { color: var(--color-success); }
-        .step-circle { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-white); border: 2px solid var(--color-border); margin-bottom: 0.5rem; }
-        .step.active .step-circle { border-color: var(--color-accent); color: var(--color-accent); }
-        .step.completed .step-circle { background: var(--color-success); border-color: var(--color-success); color: white; }
+        :root {
+            --color-white: #ffffff;
+            --color-bg: #f7f5ef;
+            --color-bg-alt: #f0eee7;
+            --color-border: #e8e4d9;
+            --color-text: #18283d;
+            --color-text-secondary: #777b7d;
+            --color-accent: #142642;
+            --color-accent-hover: #203b60;
+            --color-accent-light: #edf1f5;
+            --color-success: #2c8565;
+            --color-warning: #c18b32;
+            --color-danger: #bd5650;
+            --color-card: #ffffff;
+
+            --shadow-sm: 0 2px 8px rgba(25, 35, 45, 0.035);
+            --shadow-md: 0 12px 35px rgba(25, 35, 45, 0.065);
+            --radius-sm: 9px;
+            --radius-md: 15px;
+            --radius-lg: 22px;
+
+            --font-body: 'Manrope', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 45px 20px !important;
+            background:
+                radial-gradient(circle at 10% 5%, rgba(193, 139, 50, 0.07), transparent 28%),
+                radial-gradient(circle at 90% 90%, rgba(44, 133, 101, 0.055), transparent 30%),
+                var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Manrope', sans-serif;
+        }
+
+        a {
+            color: #2c8565;
+            font-weight: 700;
+        }
+
+        a:hover {
+            color: #1e654d;
+        }
+
+        .register-shell {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .register-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            color: var(--color-accent);
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 11px;
+            background: var(--color-accent);
+            color: #f5d28a;
+            font-size: 19px;
+        }
+
+        .register-card {
+            padding: 42px !important;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(226, 222, 211, 0.9);
+            border-radius: 22px;
+            box-shadow: 0 18px 55px rgba(30, 40, 50, 0.065);
+        }
+
+        .register-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .register-heading .eyebrow {
+            display: inline-block;
+            margin-bottom: 13px;
+            color: #9b783d;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .register-heading h1 {
+            margin-bottom: 9px;
+            color: #142642;
+            font-family: 'Fraunces', serif;
+            font-size: clamp(29px, 5vw, 38px);
+            font-weight: 600;
+            letter-spacing: -1px;
+        }
+
+        .register-heading p {
+            color: #858782;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* Step indicator */
+
+        .step-indicator {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin: 0 0 38px;
+            padding: 0;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 17px;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background: #e8e4d9;
+            z-index: 0;
+        }
+
+        .step {
+            position: relative;
+            z-index: 1;
+            padding: 0 5px;
+            background: transparent !important;
+            color: #a0a19c;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .step-circle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            margin: 0 auto 9px;
+            border: 1px solid #e4e1d8;
+            border-radius: 50%;
+            background: #fff;
+            color: #92958f;
+            font-size: 12px;
+            font-weight: 800;
+            transition: all 0.2s ease;
+        }
+
+        .step.active {
+            color: #142642;
+        }
+
+        .step.active .step-circle {
+            border-color: #142642;
+            background: #142642;
+            color: #fff;
+            box-shadow: 0 0 0 5px rgba(20, 38, 66, 0.07);
+        }
+
+        .step.completed {
+            color: #2c8565;
+        }
+
+        .step.completed .step-circle {
+            border-color: #2c8565;
+            background: #2c8565;
+            color: white;
+        }
+
+        /* Form sections */
+
+        .form-section {
+            animation: sectionEnter 0.25s ease;
+        }
+
+        @keyframes sectionEnter {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-section h3 {
+            margin-bottom: 23px !important;
+            color: #142642;
+            font-family: 'Fraunces', serif;
+            font-size: 24px;
+            font-weight: 500;
+        }
+
+        .form-section h4 {
+            color: #142642;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .form-group {
+            min-width: 0;
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #35445a;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            min-height: 45px;
+            padding: 11px 13px;
+            border: 1px solid #e5e2d9;
+            border-radius: 9px;
+            background: #fff;
+            color: #18283d;
+            font-family: 'Manrope', sans-serif;
+            font-size: 13px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: #afb0aa;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #73879d;
+            box-shadow: 0 0 0 3px rgba(20, 38, 66, 0.07);
+        }
+
+        .form-textarea {
+            min-height: 105px;
+            resize: vertical;
+            line-height: 1.65;
+        }
+
+        .form-section .text-muted {
+            color: #92948e;
+            font-size: 12px;
+        }
+
+        /* FAQ fields */
+
+        #faqContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .faq-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            align-items: start;
+            gap: 10px;
+            padding: 13px;
+            border: 1px solid #ece9e1;
+            border-radius: 11px;
+            background: #fbfaf7;
+        }
+
+        .faq-item .form-group {
+            margin-bottom: 0;
+        }
+
+        .faq-item .btn-remove-faq {
+            width: 39px;
+            height: 42px;
+            padding: 0;
+            color: #a45b55;
+            border-color: #eadbd8;
+            background: #fff;
+        }
+
+        /* Buttons */
+
+        .btn {
+            min-height: 43px;
+            padding: 10px 19px;
+            border-radius: 9px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            border: 1px solid #142642;
+            background: #142642;
+            color: #fff !important;
+        }
+
+        .btn-primary:hover {
+            background: #203b60;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            border: 1px solid #2c8565;
+            background: #2c8565;
+            color: #fff !important;
+        }
+
+        .btn-success:hover {
+            background: #226d52;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            border: 1px solid #e3e0d7;
+            background: #fff;
+            color: #45546a;
+        }
+
+        .btn-outline:hover {
+            border-color: #c9c4b7;
+            background: #f8f7f3;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Navigation */
+
+        .form-navigation {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid #efede7;
+        }
+
+        .account-footer {
+            margin-top: 25px;
+            text-align: center;
+            color: #888b86;
+            font-size: 12px;
+        }
+
+        .account-footer a {
+            text-decoration: none;
+        }
+
+        .register-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 20px;
+            color: #9b9d97;
+            font-size: 10px;
+        }
+
+        /* Toast compatibility */
+
+        .toast {
+            font-family: 'Manrope', sans-serif;
+            font-size: 13px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 650px) {
+            body {
+                padding: 22px 12px !important;
+            }
+
+            .register-card {
+                padding: 25px 19px !important;
+                border-radius: 16px;
+            }
+
+            .register-heading {
+                margin-bottom: 28px;
+            }
+
+            .step-indicator {
+                margin-bottom: 30px;
+            }
+
+            .step {
+                font-size: 9px;
+            }
+
+            .step-circle {
+                width: 31px;
+                height: 31px;
+                font-size: 11px;
+            }
+
+            .step-indicator::before {
+                top: 15px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .faq-item {
+                grid-template-columns: 1fr auto;
+            }
+
+            .faq-item .form-group:first-child,
+            .faq-item .form-group:nth-child(2) {
+                grid-column: 1;
+            }
+
+            .faq-item .form-group:last-child {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+            }
+
+            .form-section h3 {
+                font-size: 21px;
+            }
+
+            .form-navigation .btn {
+                padding: 10px 13px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .step {
+                font-size: 8px;
+            }
+
+            .register-card {
+                padding: 22px 15px !important;
+            }
+        }
     </style>
 </head>
-<body style="padding: 2rem 1rem;">
-    
-    <div class="card fade-in" style="max-width: 800px; margin: 0 auto; padding: 2.5rem;" id="registerFormContainer">
-        <div class="text-center mb-4">
-            <h2 style="color: var(--color-accent);">✦ Join AI Workforce</h2>
-            <p class="text-muted">Register your business in 4 simple steps</p>
+
+<body>
+
+    <main class="register-shell">
+
+        <div class="register-brand">
+            <span class="brand-mark">Z</span>
+            <span>zontad</span>
         </div>
 
-        <div class="step-indicator">
-            <div class="step active text-center"><div class="step-circle">1</div><div>Business Info</div></div>
-            <div class="step text-center"><div class="step-circle">2</div><div>Knowledge</div></div>
-            <div class="step text-center"><div class="step-circle">3</div><div>Contact</div></div>
-            <div class="step text-center"><div class="step-circle">4</div><div>Account</div></div>
-        </div>
+        <div class="card register-card fade-in" id="registerFormContainer">
 
-        <form id="registerForm">
-            <!-- Step 1 -->
-            <div class="form-section" id="step1">
-                <h3 class="mb-3">Business Information</h3>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Business Name *</label>
-                        <input type="text" name="business_name" class="form-input" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Category / Industry *</label>
-                        <select name="business_category" class="form-select" required>
-                            <option value="">Select Category</option>
-                            <option value="SaaS">Software & IT</option>
-                            <option value="E-commerce">E-commerce</option>
-                            <option value="Agency">Agency / Services</option>
-                            <option value="Healthcare">Healthcare</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                <div class="form-group">
-                    <label>Industry *</label>
-                    <input type="text" name="industry" class="form-input" placeholder="e.g. IT Services" required>
+            <header class="register-heading">
+                <span class="eyebrow">Get started with Zontad</span>
+                <h1>Build your AI workforce.</h1>
+                <p>Set up your business profile and prepare your first AI employee.</p>
+            </header>
+
+            <div class="step-indicator">
+                <div class="step active">
+                    <div class="step-circle">1</div>
+                    <div>Business</div>
                 </div>
+
+                <div class="step">
+                    <div class="step-circle">2</div>
+                    <div>Knowledge</div>
                 </div>
-                <div class="form-group">
-                    <label>Business Description *</label>
-                    <textarea name="business_description" class="form-textarea" placeholder="What does your business do?" required></textarea>
+
+                <div class="step">
+                    <div class="step-circle">3</div>
+                    <div>Contact</div>
                 </div>
-                <div class="form-group">
-                    <label>Year Started</label>
-                    <input type="number" name="year_started" class="form-input" min="1900" max="2026">
-                </div>
-                <div class="text-right" style="text-align: right; margin-top: 2rem;">
-                    <button type="button" class="btn btn-primary btn-next">Next Step →</button>
+
+                <div class="step">
+                    <div class="step-circle">4</div>
+                    <div>Account</div>
                 </div>
             </div>
 
-            <!-- Step 2 -->
-            <div class="form-section hidden" id="step2">
-                <h3 class="mb-3">Services, Products & Pricing</h3>
-                <div class="form-group">
-                    <label>Services Description *</label>
-                    <textarea name="services_description" class="form-textarea" placeholder="Describe your main services..." required></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Products Description</label>
-                    <textarea name="products_description" class="form-textarea" placeholder="Describe your products (if applicable)..."></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Pricing Information</label>
-                    <textarea name="pricing_info" class="form-textarea" placeholder="General pricing structure or starting prices..."></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Target Customers *</label>
-                    <textarea name="target_customers"
-                        class="form-textarea"
-                        placeholder="Who are your ideal customers?"
-                        required></textarea>
-                </div>
-                
-                <h4 class="mt-4 mb-2">Frequently Asked Questions</h4>
-                <p class="text-muted mb-3" style="font-size:0.9rem;">Add common questions to train your AI.</p>
-                <div id="faqContainer">
-                    <div class="faq-item form-row mb-2">
-                        <div class="form-group" style="flex: 2;"><input type="text" class="form-input faq-q" placeholder="Question"></div>
-                        <div class="form-group" style="flex: 2;"><input type="text" class="form-input faq-a" placeholder="Answer"></div>
-                        <div class="form-group" style="flex: 0 0 auto;"><button type="button" class="btn btn-outline btn-remove-faq">✕</button></div>
-                    </div>
-                </div>
-                <button type="button" id="addFaqBtn" class="btn btn-sm btn-outline mt-2">+ Add Another FAQ</button>
+            <form id="registerForm" novalidate>
 
-                <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
-                    <button type="button" class="btn btn-outline btn-prev">← Back</button>
-                    <button type="button" class="btn btn-primary btn-next">Next Step →</button>
-                </div>
-            </div>
+                <!-- Step 1: Business Information -->
+                <div class="form-section" id="step1">
 
-            <!-- Step 3 -->
-            <div class="form-section hidden" id="step3">
-                <h3 class="mb-3">Contact & Operations</h3>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Business Email *</label>
-                        <input type="email" name="business_email" class="form-input" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Phone Number</label>
-                        <input type="tel" name="phone_number" class="form-input">
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Website URL</label>
-                        <input type="url" name="website" class="form-input" placeholder="https://">
-                    </div>
-                    <div class="form-group">
-                        <label>Working Hours</label>
-                        <input type="text" name="working_hours" class="form-input" placeholder="e.g. Mon-Fri 9AM-5PM EST">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Address *</label>
-                    <input type="text" name="address" class="form-input" required>
-                </div>
+                    <h3>Business Information</h3>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Country *</label>
-                        <input type="text" name="country" class="form-input" required>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Business Name *</label>
+                            <input
+                                type="text"
+                                name="business_name"
+                                class="form-input"
+                                placeholder="Your business name"
+                                maxlength="150"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Category / Industry *</label>
+                            <select name="business_category" class="form-select" required>
+                                <option value="">Select Category</option>
+                                <option value="SaaS">Software & IT</option>
+                                <option value="E-commerce">E-commerce</option>
+                                <option value="Agency">Agency / Services</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="form-group">
-                        <label>State *</label>
-                        <input type="text" name="state" class="form-input" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>City *</label>
-                        <input type="text" name="city" class="form-input" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Number of Employees</label>
-                        <input type="number"
-                            name="number_of_employees"
+                        <label>Industry *</label>
+                        <input
+                            type="text"
+                            name="industry"
                             class="form-input"
-                            min="1">
+                            placeholder="e.g. IT Services"
+                            maxlength="120"
+                            required
+                        >
                     </div>
+
+                    <div class="form-group">
+                        <label>Business Description *</label>
+                        <textarea
+                            name="business_description"
+                            class="form-textarea"
+                            placeholder="Tell us what your business does..."
+                            maxlength="3000"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Year Started</label>
+                        <input
+                            type="number"
+                            name="year_started"
+                            class="form-input"
+                            min="1900"
+                            max="2026"
+                            placeholder="e.g. 2020"
+                        >
+                    </div>
+
+                    <div class="form-navigation" style="justify-content: flex-end;">
+                        <button type="button" class="btn btn-primary btn-next">
+                            Continue to Knowledge →
+                        </button>
+                    </div>
+
                 </div>
 
-                <div class="form-group">
-                    <label>Support Email</label>
-                    <input type="email"
-                        name="support_contact"
-                        class="form-input">
+                <!-- Step 2: Knowledge -->
+                <div class="form-section hidden" id="step2">
+
+                    <h3>Services, Products & Pricing</h3>
+
+                    <div class="form-group">
+                        <label>Services Description *</label>
+                        <textarea
+                            name="services_description"
+                            class="form-textarea"
+                            placeholder="Describe your main services..."
+                            maxlength="5000"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Products Description</label>
+                        <textarea
+                            name="products_description"
+                            class="form-textarea"
+                            placeholder="Describe your products, if applicable..."
+                            maxlength="5000"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pricing Information</label>
+                        <textarea
+                            name="pricing_info"
+                            class="form-textarea"
+                            placeholder="General pricing structure or starting prices..."
+                            maxlength="3000"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Target Customers *</label>
+                        <textarea
+                            name="target_customers"
+                            class="form-textarea"
+                            placeholder="Who are your ideal customers?"
+                            maxlength="3000"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div style="margin-top: 30px; margin-bottom: 14px;">
+                        <h4>Frequently Asked Questions</h4>
+                        <p class="text-muted">Add common questions and answers to help your AI employee understand your business.</p>
+                    </div>
+
+                    <div id="faqContainer">
+
+                        <div class="faq-item form-row mb-2">
+
+                            <div class="form-group" style="flex: 2;">
+                                <input
+                                    type="text"
+                                    class="form-input faq-q"
+                                    placeholder="Question"
+                                    maxlength="500"
+                                >
+                            </div>
+
+                            <div class="form-group" style="flex: 2;">
+                                <input
+                                    type="text"
+                                    class="form-input faq-a"
+                                    placeholder="Answer"
+                                    maxlength="1500"
+                                >
+                            </div>
+
+                            <div class="form-group" style="flex: 0 0 auto;">
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-remove-faq"
+                                    title="Remove FAQ"
+                                    aria-label="Remove FAQ"
+                                >✕</button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="addFaqBtn" class="btn btn-outline btn-sm mt-2">
+                        + Add Another FAQ
+                    </button>
+
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-outline btn-prev">
+                            ← Back
+                        </button>
+
+                        <button type="button" class="btn btn-primary btn-next">
+                            Continue to Contact →
+                        </button>
+                    </div>
+
                 </div>
 
-                <div class="form-group">
-                    <label>Sales Email</label>
-                    <input type="email"
-                        name="sales_contact"
-                        class="form-input">
+                <!-- Step 3: Contact -->
+                <div class="form-section hidden" id="step3">
+
+                    <h3>Contact & Operations</h3>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>Business Email *</label>
+                            <input
+                                type="email"
+                                name="business_email"
+                                class="form-input"
+                                placeholder="business@example.com"
+                                maxlength="254"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input
+                                type="tel"
+                                name="phone_number"
+                                class="form-input"
+                                placeholder="Business contact number"
+                                maxlength="30"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>Website URL</label>
+                            <input
+                                type="url"
+                                name="website"
+                                class="form-input"
+                                placeholder="https://example.com"
+                                maxlength="500"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Working Hours</label>
+                            <input
+                                type="text"
+                                name="working_hours"
+                                class="form-input"
+                                placeholder="e.g. Mon-Fri 9AM-5PM"
+                                maxlength="150"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label>Business Address *</label>
+                        <input
+                            type="text"
+                            name="address"
+                            class="form-input"
+                            placeholder="Street address"
+                            maxlength="500"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>Country *</label>
+                            <input
+                                type="text"
+                                name="country"
+                                class="form-input"
+                                placeholder="Country"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>State *</label>
+                            <input
+                                type="text"
+                                name="state"
+                                class="form-input"
+                                placeholder="State / Province"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>City *</label>
+                            <input
+                                type="text"
+                                name="city"
+                                class="form-input"
+                                placeholder="City"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Number of Employees</label>
+                            <input
+                                type="number"
+                                name="number_of_employees"
+                                class="form-input"
+                                min="1"
+                                placeholder="e.g. 12"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label>Support Email</label>
+                        <input
+                            type="email"
+                            name="support_contact"
+                            class="form-input"
+                            placeholder="support@example.com"
+                            maxlength="254"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sales Email</label>
+                        <input
+                            type="email"
+                            name="sales_contact"
+                            class="form-input"
+                            placeholder="sales@example.com"
+                            maxlength="254"
+                        >
+                    </div>
+
+                    <div class="form-navigation">
+
+                        <button type="button" class="btn btn-outline btn-prev">
+                            ← Back
+                        </button>
+
+                        <button type="button" class="btn btn-primary btn-next">
+                            Final Step →
+                        </button>
+
+                    </div>
+
                 </div>
-                <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
-                    <button type="button" class="btn btn-outline btn-prev">← Back</button>
-                    <button type="button" class="btn btn-primary btn-next">Final Step →</button>
+
+                <!-- Step 4: Account -->
+                <div class="form-section hidden" id="step4">
+
+                    <h3>Create Your Account</h3>
+
+                    <div class="form-group">
+                        <label>Owner / Contact Name *</label>
+                        <input
+                            type="text"
+                            name="owner_name"
+                            class="form-input"
+                            placeholder="Full name"
+                            maxlength="150"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Username *</label>
+                        <input
+                            type="text"
+                            name="username"
+                            class="form-input"
+                            placeholder="Choose a username"
+                            maxlength="150"
+                            autocomplete="username"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>Password *</label>
+                            <input
+                                type="password"
+                                name="password"
+                                id="password"
+                                class="form-input"
+                                placeholder="Create a password"
+                                autocomplete="new-password"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Confirm Password *</label>
+                            <input
+                                type="password"
+                                id="confirm_password"
+                                name="confirm_password"
+                                class="form-input"
+                                placeholder="Confirm your password"
+                                autocomplete="new-password"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-navigation">
+
+                        <button type="button" class="btn btn-outline btn-prev">
+                            ← Back
+                        </button>
+
+                        <button type="submit" class="btn btn-success">
+                            Complete Registration →
+                        </button>
+
+                    </div>
+
                 </div>
+
+            </form>
+
+            <div class="account-footer">
+                Already have an account?
+                <a href="login.html">Sign in here</a>
             </div>
 
-            <!-- Step 4 -->
-            <div class="form-section hidden" id="step4">
-                <h3 class="mb-3">Account Setup</h3>
-                <div class="form-group">
-                    <label>Owner / Contact Name *</label>
-                    <input type="text" name="owner_name" class="form-input" required>
-                </div>
-                <div class="form-group">
-                    <label>Username *</label>
-                    <input type="text" name="username" class="form-input" required autocomplete="username">
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Password *</label>
-                        <input type="password" name="password" id="password" class="form-input" required autocomplete="new-password">
-                    </div>
-                    <div class="form-group">
-                        <label>Confirm Password *</label>
-                        <input type="password" id="confirm_password" class="form-input" name="confirm_password" required autocomplete="new-password">
-                    </div>
-                </div>
-                <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
-                    <button type="button" class="btn btn-outline btn-prev">← Back</button>
-                    <button type="submit" class="btn btn-success">Complete Registration</button>
-                </div>
-            </div>
-        </form>
-        
-        <div class="text-center mt-4">
-            <p class="text-muted" style="font-size: 0.9rem;">Already have an account? <a href="login.html">Sign in here</a></p>
         </div>
-    </div>
+
+        <div class="register-note">
+            <span>◆</span>
+            <span>Your business information is used to configure your Zontad workspace.</span>
+        </div>
+
+    </main>
 
     <script src="js/api.js"></script>
     <script src="js/auth1.js"></script>
+
 </body>
 </html>
