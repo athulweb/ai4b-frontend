@@ -676,6 +676,21 @@ body:not(.is-loaded) .brand-text h1{
 .plan-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:6px;border-top:1px solid var(--hairline);}
 .meta-label{display:block;font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
 .plan-meta strong{font-size:18px;color:var(--ink);font-family:'Fraunces',serif;font-weight:500;}
+.urgency-panel{margin-bottom:24px;}
+.urgency-stats{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--hairline);}
+.urgency-stat-val{display:block;font-family:'Fraunces',serif;font-size:26px;font-weight:500;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums;}
+.urgency-bundles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.urgency-bundle{border:1px solid var(--hairline);border-radius:var(--radius-md);padding:14px 16px;background:var(--canvas);display:flex;flex-direction:column;gap:8px;justify-content:space-between;}
+.urgency-bundle-title{font-weight:700;font-size:14px;color:var(--ink);}
+.urgency-bundle-meta{font-size:12.5px;color:var(--ink-soft);}
+.urgency-buy-btn{border:1px solid rgba(169,129,46,.35);background:var(--gold-soft);color:var(--gold-text);border-radius:var(--radius-sm);padding:8px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .2s ease,border-color .2s ease;}
+.urgency-buy-btn:hover:not(:disabled){background:#eee4c9;border-color:rgba(169,129,46,.55);}
+.urgency-buy-btn:disabled{opacity:.55;cursor:not-allowed;}
+.urgency-status{margin-top:10px;min-height:20px;font-size:13px;color:var(--moss);}
+.urgency-status.is-error{color:var(--danger-text);}
+.urgency-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:var(--gold-text);font-size:11px;font-weight:700;vertical-align:middle;}
+@media (max-width:900px){.urgency-bundles{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:520px){.urgency-bundles{grid-template-columns:1fr;}}
 @media (max-width:1100px){.analytics-grid{grid-template-columns:1fr 1fr;}.panel--wide{grid-column:span 2;}}
 @media (max-width:800px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.analytics-grid{grid-template-columns:1fr;}.panel--wide{grid-column:span 1;}}
 @media (max-width:640px){
@@ -898,6 +913,23 @@ input:focus-visible{
                 </div>
             </div>
         </article>
+    </section>
+
+    <section class="panel urgency-panel" aria-label="Urgency messages">
+        <div class="panel-head">
+            <div>
+                <span class="eyebrow">Urgency Messages</span>
+                <h2 class="panel-title">Extra conversations when monthly limit is reached</h2>
+            </div>
+            <span class="plan-pill" id="urgencyBadge">0 left</span>
+        </div>
+        <div class="urgency-stats">
+            <div><span class="meta-label">Urgency left</span><span class="urgency-stat-val" id="urgencyRemaining">0</span></div>
+            <div><span class="meta-label">Urgency used</span><span class="urgency-stat-val" id="urgencyUsedTotal">0</span></div>
+            <div><span class="meta-label">Coins balance</span><span class="urgency-stat-val" id="urgencyCoinsBalance">-</span></div>
+        </div>
+        <div class="urgency-bundles" id="urgencyBundles"></div>
+        <div class="urgency-status" id="urgencyStatus" aria-live="polite"></div>
     </section>
 
     <section class="search-section">
@@ -1473,7 +1505,7 @@ box.innerHTML+=`
 
 <div class="entry-row entry-row--a">
 <span class="entry-tag entry-tag--a">Status</span>
-<p class="entry-text">${escapeHtml(capitalize(chat.status))}</p>
+<p class="entry-text">${escapeHtml(capitalize(chat.status))}${chat.is_urgency ? '<span class="urgency-tag">Urgency</span>' : ''}</p>
 </div>
 
 <div class="entry-meta">
@@ -1623,8 +1655,110 @@ if(noResults){
 }
 
 });
+async function loadUrgency(){
+    try{
+        const res = await fetch(`${API}/api/customer-care/urgency`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            }
+        });
+        if(!res.ok) return;
+        const json = await res.json();
+        const data = json.data || {};
+        renderUrgency(data);
+    }catch(e){
+        console.error("Urgency load error:", e);
+    }
+}
+
+function setUrgencyStatus(message, isError){
+    const el = document.getElementById("urgencyStatus");
+    if(!el) return;
+    el.textContent = message || "";
+    el.className = "urgency-status" + (isError ? " is-error" : "");
+}
+
+function renderUrgency(data){
+    const remaining = Number(data.urgency_remaining || 0);
+    const usedTotal = Number(data.urgency_used_total || 0);
+    const coins = Number(data.coins_balance || 0);
+    const bundles = Array.isArray(data.bundles) ? data.bundles : [];
+
+    const remEl = document.getElementById("urgencyRemaining");
+    const usedEl = document.getElementById("urgencyUsedTotal");
+    const coinsEl = document.getElementById("urgencyCoinsBalance");
+    const badgeEl = document.getElementById("urgencyBadge");
+    const box = document.getElementById("urgencyBundles");
+
+    if(remEl) remEl.textContent = fmt(remaining);
+    if(usedEl) usedEl.textContent = fmt(usedTotal);
+    if(coinsEl) coinsEl.textContent = fmt(coins);
+    if(badgeEl) badgeEl.textContent = `${fmt(remaining)} left`;
+
+    if(!box) return;
+    if(!bundles.length){
+        box.innerHTML = '<div class="chart-empty" style="height:auto;padding:18px;">No urgency bundles available.</div>';
+        return;
+    }
+
+    box.innerHTML = bundles.map(b => {
+        const cost = Number(b.cost || 0);
+        const canAfford = coins >= cost;
+        return `
+            <div class="urgency-bundle">
+                <div>
+                    <div class="urgency-bundle-title">${escapeHtml(b.name)}</div>
+                    <div class="urgency-bundle-meta">${fmt(b.messages)} extra conversations &middot; ${fmt(cost)} coins</div>
+                </div>
+                <button
+                    type="button"
+                    class="urgency-buy-btn"
+                    data-bundle-key="${escapeHtml(b.bundle_key)}"
+                    ${canAfford ? "" : "disabled"}
+                >${canAfford ? `Buy for ${fmt(cost)} coins` : `Need ${fmt(cost)} coins`}</button>
+            </div>
+        `;
+    }).join("");
+
+    box.querySelectorAll("[data-bundle-key]").forEach(btn => {
+        btn.addEventListener("click", () => buyUrgencyBundle(btn.getAttribute("data-bundle-key"), btn));
+    });
+}
+
+async function buyUrgencyBundle(bundleKey, btn){
+    if(!bundleKey) return;
+    if(btn) btn.disabled = true;
+    setUrgencyStatus("Purchasing bundle…", false);
+    try{
+        const res = await fetch(`${API}/api/customer-care/urgency/buy`, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ bundle_key: bundleKey })
+        });
+        const json = await res.json().catch(() => ({}));
+        if(!res.ok || !json.success){
+            setUrgencyStatus(json.message || "Unable to purchase urgency bundle.", true);
+            loadUrgency();
+            return;
+        }
+        setUrgencyStatus(json.message || "Urgency bundle purchased!", false);
+        loadUrgency();
+        loadDashboard();
+    }catch(e){
+        console.error("Urgency buy error:", e);
+        setUrgencyStatus("Network error while purchasing bundle.", true);
+        if(btn) btn.disabled = false;
+    }
+}
+
 initializeCustomerCareSharing();
 loadDashboard();
+loadUrgency();
 
 </script>
 </body>
