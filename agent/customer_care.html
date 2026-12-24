@@ -1492,7 +1492,7 @@ Messages&nbsp;<strong>${fmt(chat.message_count)}</strong>
 </span>
 
 <span class="entry-meta-item">
-AI Replies&nbsp;<strong>${fmt(chat.ai_responses)}</strong>
+AI Replies&nbsp;<strong>${fmt(chat.ai_responses)}${chat.message_limit ? ' / ' + fmt(chat.message_limit) : ''}</strong>${chat.limit_reached ? ' <span style="color:var(--danger-text);font-weight:700;">(Limit reached)</span>' : ''}
 </span>
 
 </div>

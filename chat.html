@@ -798,15 +798,36 @@
     }
 
     /** Lock the chat input with a banner message (plan limit). */
-    function showLimitBanner(msg) {
+    function showLimitBanner(msg, options) {
+      options = options || {};
       var banner = document.createElement('div');
+      banner.className = 'limit-banner';
       banner.style.cssText = 'margin:12px 16px;padding:12px 14px;background:#fff3cd;border:1px solid #ffc107;border-radius:10px;font-size:13px;color:#7a4e10;text-align:center;';
-      banner.textContent = msg || 'Monthly limit reached. Please contact the business directly.';
+      var textEl = document.createElement('div');
+      textEl.textContent = msg || 'Monthly limit reached. Please contact the business directly.';
+      banner.appendChild(textEl);
+      if (options.showRestart) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Start new conversation';
+        btn.style.cssText = 'margin-top:8px;padding:6px 12px;border-radius:8px;background:#146356;color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;';
+        btn.addEventListener('click', function () { App.restartConversation(); });
+        banner.appendChild(btn);
+      }
       dom.chatBody.appendChild(banner);
       scrollSmoothIfNear();
       dom.composerInput.disabled = true;
       dom.sendBtn.disabled = true;
-      dom.composerHint.textContent = 'Chat limit reached for this month.';
+      dom.composerHint.textContent = options.hint || 'Chat limit reached for this month.';
+    }
+
+    function updateConversationLimitHint(convLimit) {
+      if (!convLimit || typeof convLimit.remaining !== 'number') return;
+      if (convLimit.limit_reached) {
+        dom.composerHint.textContent = 'Conversation limit reached (' + convLimit.ai_responses + '/' + convLimit.limit + ' AI replies).';
+      } else if (convLimit.remaining <= 10) {
+        dom.composerHint.textContent = convLimit.remaining + ' AI ' + (convLimit.remaining === 1 ? 'reply' : 'replies') + ' left in this conversation.';
+      }
     }
 
     return {
@@ -819,6 +840,7 @@
       setWaiting: setWaiting,
       showSetupNotice: showSetupNotice,
       showLimitBanner: showLimitBanner,
+      updateConversationLimitHint: updateConversationLimitHint,
     };
   })();
 
@@ -1002,6 +1024,19 @@
             var role = msg.role === 'assistant' ? 'bot' : 'user';
             Ui.addMessage(role, msg.content || '', { stream: false });
           });
+          var convLimit = payload.data.conversation_limit;
+          if (convLimit && convLimit.limit_reached) {
+            limitReached = true;
+            Ui.showLimitBanner(
+              'This conversation has reached the maximum limit of ' + convLimit.limit + ' AI responses. Please start a new conversation or contact us directly.',
+              {
+                showRestart: true,
+                hint: 'Conversation limit reached (' + convLimit.ai_responses + '/' + convLimit.limit + ' AI replies).'
+              }
+            );
+          } else if (convLimit) {
+            Ui.updateConversationLimitHint(convLimit);
+          }
         } else {
           // No active conversation — show the greeting
           greet(welcomeText);
@@ -1080,7 +1115,21 @@
             return;
           }
 
-          // Handle plan limit
+          // Handle per-conversation AI response limit
+          if (payload.data && payload.data.conversation_limit_reached) {
+            limitReached = true;
+            var cl = payload.data.conversation_limit || {};
+            Ui.showLimitBanner(
+              payload.message || ('This conversation has reached the maximum limit of ' + (cl.limit || 70) + ' AI responses.'),
+              {
+                showRestart: true,
+                hint: 'Conversation limit reached (' + (cl.ai_responses || 70) + '/' + (cl.limit || 70) + ' AI replies).'
+              }
+            );
+            return;
+          }
+
+          // Handle monthly plan limit
           if (payload.data && payload.data.limit_reached) {
             limitReached = true;
             Ui.showLimitBanner(payload.message);
@@ -1103,6 +1152,11 @@
             speakAIResponse(answer);
 
             Ui.addMessage('bot', answer, { stream: true });
+            if (payload.data && payload.data.conversation_limit) {
+              setTimeout(function () {
+                if (!limitReached) Ui.updateConversationLimitHint(payload.data.conversation_limit);
+              }, 0);
+            }
             
           } else {
             // Generic error from the backend
@@ -1133,6 +1187,7 @@
       limitReached = false;
       Ui.hideTyping();
       setWaiting(false);
+      dom.composerInput.disabled = false;
       Ui.clearMessages();
       // Clearing sessionStorage token forces a new conversation on next message
       sessionStorage.removeItem('cc_visitor_token');
